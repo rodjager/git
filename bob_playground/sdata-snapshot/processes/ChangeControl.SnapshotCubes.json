@@ -1,0 +1,12 @@
+{
+  "name": "ChangeControl.SnapshotCubes",
+  "description": "Writes a pipe-delimited snapshot of all non-system cube names and their dimension lists to an ASCII file. Run to produce a current-state file then diff against the baseline.",
+  "parameters": [
+    {
+      "name": "pOutputPath",
+      "type": "String",
+      "value": "C:\\temp\\sdata_snapshot.txt",
+      "prompt": "Full path for the snapshot output file"
+    }
+  ]
+}

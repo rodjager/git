@@ -1,0 +1,15 @@
+{
+  "name": "a_cube",
+  "uniqueID": "cd385621-9c73-49f0-b810-20278af95b13",
+  "dimensions": [
+    "account1",
+    "month"
+  ],
+  "flags": {
+    "hasRules": false,
+    "hasDrillthroughRules": false,
+    "hasDrillProcesses": false,
+    "hasCellSecurity": false,
+    "isLocked": false
+  }
+}

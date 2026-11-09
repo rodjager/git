@@ -1,0 +1,9 @@
+{
+  "views": [
+    { "name": "Default",        "viewType": "nativeview", "uniqueID": "1de800d0-8240-433e-b9e3-e82fdb989042" },
+    { "name": "Drill_Relational","viewType": "nativeview", "uniqueID": "c1606845-a01f-45ed-946a-871230183fba" },
+    { "name": "Model",          "viewType": "nativeview", "uniqueID": "9cfc22cf-b217-49e7-bed1-77345cea0c31" },
+    { "name": "model1",         "viewType": "nativeview", "uniqueID": "8de99b38-541d-4b21-8109-1f4b7d5bbdb3" },
+    { "name": "v1",             "viewType": "nativeview", "uniqueID": "646b9584-e23e-462f-a9a8-7e2b094e384e" }
+  ]
+}

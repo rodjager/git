@@ -1,0 +1,17 @@
+{
+  "name": "PriceCube",
+  "uniqueID": "98f90c64-2956-4dd2-8b2b-8e447b62a2b6",
+  "dimensions": [
+    "actvsbud",
+    "region",
+    "model",
+    "month"
+  ],
+  "flags": {
+    "hasRules": true,
+    "hasDrillthroughRules": false,
+    "hasDrillProcesses": false,
+    "hasCellSecurity": false,
+    "isLocked": false
+  }
+}

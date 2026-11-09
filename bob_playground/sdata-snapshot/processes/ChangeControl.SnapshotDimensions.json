@@ -1,0 +1,12 @@
+{
+  "name": "ChangeControl.SnapshotDimensions",
+  "description": "Writes a pipe-delimited snapshot of all non-system dimension names and their element counts to an ASCII file. Run to produce a current-state file then diff against the baseline.",
+  "parameters": [
+    {
+      "name": "pOutputPath",
+      "type": "String",
+      "value": "C:\\temp\\sdata_dims_snapshot.txt",
+      "prompt": "Full path for the snapshot output file"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "SalesCube",
+  "uniqueID": "643fd966-a580-4e85-9581-4bbfa1883b5e",
+  "dimensions": [
+    "actvsbud",
+    "region",
+    "model",
+    "account1",
+    "month"
+  ],
+  "flags": {
+    "hasRules": true,
+    "hasDrillthroughRules": false,
+    "hasDrillProcesses": false,
+    "hasCellSecurity": false,
+    "isLocked": false
+  },
+  "sample_dimension_members": {
+    "actvsbud": ["Variance", "Actual", "Budget"],
+    "region": ["World", "Europe", "Scandinavia", "Denmark", "Norway", "Sweden", "Benelux", "Belgium", "Luxemburg", "Netherlands", "Islands", "Great Britain", "Ireland", "Central Europe", "France", "Germany", "Iberia", "Portugal", "Spain", "Southern Europe", "Greece", "Italy", "Americas", "North America", "Canada", "Mexico", "United States", "South America", "Argentina", "Brazil"],
+    "model": ["L Series 2WD", "L Series 4WD", "L Series 1.8 L Wagon 4WD", "L Series 2.0 L Wagon 4WD", "L Series", "L Series Sedan", "L Series 1.6 L Sedan", "L Series 1.8 L Sedan", "L Series 2.0 L Sedan", "L Series 2.5 L Sedan", "L Series Wagon", "L Series 1.8 L Wagon", "L Series 2.0 L Wagon", "L Series Convertible", "L Series 1.6 L Convertible", "L Series 1.8 L Convertible", "L Series 2.0 L Convertible", "L Series 2.5 L Convertible", "S Series 2WD", "S Series 4WD", "S Series 2.5 L Sedan 4WD", "S Series 3.0 L Sedan 4WD", "S Series 3.4 L Sedan 4WD", "S Series 2.5 L Wagon 4WD", "S Series 3.0 L Wagon 4WD", "S Series 3.4 L Wagon 4WD", "S Series", "S Series Sedan"],
+    "account1": ["Gross Margin%", "Price", "Units", "Gross Margin", "Sales", "Variable Costs", "New Sub Account", "New Account"],
+    "month": ["Year", "1 Quarter", "Jan", "Feb", "Mar", "2 Quarter", "Apr", "May", "Jun", "3 Quarter", "Jul", "Aug", "Sep", "4 Quarter", "Oct", "Nov", "Dec"]
+  }
+}

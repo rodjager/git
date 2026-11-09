@@ -1,0 +1,11 @@
+{
+  "views": [
+    { "name": "example1",     "viewType": "nativeview", "uniqueID": "4ac5549c-2594-448b-aa31-654afea15e63" },
+    { "name": "format",       "viewType": "nativeview", "uniqueID": "610bc21c-404b-4a9e-a4c9-1d583df57402" },
+    { "name": "germany",      "viewType": "nativeview", "uniqueID": "4fd87981-9c3e-4aab-a380-7c2cb023eaa3" },
+    { "name": "sales1qtr",    "viewType": "nativeview", "uniqueID": "7d3a3ab5-bb46-45cb-a1f7-a43af5c944f1" },
+    { "name": "salesmargin%", "viewType": "nativeview", "uniqueID": "000eac1e-a7a3-4928-857c-695bdb977949" },
+    { "name": "salesprice",   "viewType": "nativeview", "uniqueID": "a1221eac-11d5-4730-aa1e-3a5669c8f978" },
+    { "name": "view_extract", "viewType": "nativeview", "uniqueID": "584c39c7-90cf-4cf3-a9ce-0185302a48df" }
+  ]
+}
