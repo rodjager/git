@@ -1,0 +1,629 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>bobPlayground — TM1 Database Documentation</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #1f2328;
+    background: #ffffff;
+    padding: 32px 16px 48px;
+  }
+  .page { max-width: 760px; margin: 0 auto; }
+
+  h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  h2 { font-size: 17px; font-weight: 700; margin: 32px 0 10px; border-bottom: 2px solid #e5e7eb; padding-bottom: 4px; }
+  h3 { font-size: 14px; font-weight: 700; margin: 20px 0 8px; color: #3b82d4; }
+  h4 { font-size: 13px; font-weight: 600; margin: 14px 0 6px; color: #57606a; text-transform: uppercase; letter-spacing: .04em; }
+
+  p { margin-bottom: 10px; }
+  ul, ol { margin: 8px 0 10px 20px; }
+  li { margin-bottom: 3px; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-size: 12px;
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 3px;
+    padding: 1px 5px;
+  }
+  pre {
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 14px;
+    font-size: 12px;
+    overflow-x: auto;
+    margin: 10px 0 16px;
+    line-height: 1.5;
+  }
+  pre code { background: none; border: none; padding: 0; }
+
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 13px; }
+  th { background: #f7f8fa; border: 1px solid #e5e7eb; padding: 7px 10px; text-align: left; font-weight: 600; }
+  td { border: 1px solid #e5e7eb; padding: 6px 10px; vertical-align: top; }
+  tr:nth-child(even) td { background: #fafbfc; }
+
+  .meta { color: #57606a; font-size: 13px; margin-bottom: 24px; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .badge-cube  { background: #dbeafe; color: #1d4ed8; }
+  .badge-dim   { background: #ede9fe; color: #6d28d9; }
+  .badge-proc  { background: #dcfce7; color: #15803d; }
+  .badge-view  { background: #fef9c3; color: #854d0e; }
+  .badge-sys   { background: #fee2e2; color: #b91c1c; }
+
+  .card {
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .card-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+
+  .toc { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 6px; padding: 16px 20px; margin-bottom: 28px; }
+  .toc ol { margin-top: 4px; }
+  .toc li { margin-bottom: 2px; }
+  .toc a { color: #3b82d4; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  .callout {
+    border-left: 4px solid #3b82d4;
+    background: #eff6ff;
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    margin: 12px 0;
+    font-size: 13px;
+  }
+  .callout-warn { border-color: #f59e0b; background: #fffbeb; }
+
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 14px;
+    align-items: center;
+  }
+  .flow-box {
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .flow-arrow { color: #57606a; font-size: 16px; }
+
+  .dim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 10px 0 14px;
+  }
+  @media (max-width: 520px) { .dim-grid { grid-template-columns: 1fr; } }
+
+  .dim-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 10px 12px;
+    background: #ffffff;
+  }
+  .dim-card-name { font-weight: 700; font-size: 13px; margin-bottom: 5px; }
+  .dim-members { font-size: 11px; color: #57606a; }
+
+  footer {
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: 1px solid #e5e7eb;
+    text-align: center;
+    font-size: 12px;
+    color: #57606a;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  
+  <h1>bobPlayground</h1>
+  <p class="meta">TM1 / Planning Analytics Database  ·  Server: <code>db5</code>  ·  Environment: Development / Sandbox</p>
+
+  
+  <div class="toc">
+    <strong>Table of Contents</strong>
+    <ol>
+      <li><a href="#overview">Database Overview</a></li>
+      <li><a href="#schema">Schema — Cubes &amp; Dimensions</a></li>
+      <li><a href="#cube1">Cube: cc_Change Control Index</a></li>
+      <li><a href="#cube2">Cube: cc_Issue Summary</a></li>
+      <li><a href="#dimensions">Dimension Specifications</a></li>
+      <li><a href="#relationships">Relationships &amp; Data Model</a></li>
+      <li><a href="#views">Saved Views</a></li>
+      <li><a href="#processes">TurboIntegrator Processes</a></li>
+      <li><a href="#access">Access Patterns &amp; MDX Examples</a></li>
+      <li><a href="#performance">Performance Considerations</a></li>
+      <li><a href="#integration">Integration Points</a></li>
+      <li><a href="#operations">Maintenance &amp; Operational Notes</a></li>
+    </ol>
+  </div>
+
+  
+  <h2 id="overview">1. Database Overview</h2>
+  <p>
+    <strong>bobPlayground</strong> is a TM1 (IBM Planning Analytics) OLAP database hosted on <code>db5</code>.
+    It serves as a <strong>development and demonstration environment</strong> for a <em>Change Control &amp; Issue Tracking</em> application built on the Planning Analytics platform.
+    The database tracks two closely related domains:
+  </p>
+  <ul>
+    <li><strong>Change Control</strong> — a registry of every database object (cubes, dimensions, processes, security objects, etc.) across DEV, TEST, and PRD environments, recording which ticket, developer, migration actions, and release groups are associated with each change.</li>
+    <li><strong>Issue/Defect Tracking</strong> — a summarisation layer counting open tickets segmented by delivery workflow status, priority, category, size, and nature.</li>
+  </ul>
+  <div class="callout">
+    This database is a <strong>playground / prototype</strong> environment. Cubes have not been pre-analysed by the AI engine, so semantic query tools require MDX. All cubes are currently empty of live data — sample data must be loaded via the provided TI processes.
+  </div>
+  <table>
+    <tr><th>Property</th><th>Value</th></tr>
+    <tr><td>Server</td><td><code>bobPlayground</code> on <code>db5</code></td></tr>
+    <tr><td>Technology</td><td>IBM TM1 / Planning Analytics</td></tr>
+    <tr><td>Number of cubes</td><td>2</td></tr>
+    <tr><td>Number of dimensions</td><td>8 (6 unique + 2 shared)</td></tr>
+    <tr><td>Number of TI processes</td><td>11</td></tr>
+    <tr><td>Number of saved views</td><td>7 (2 + 5)</td></tr>
+    <tr><td>Rules engine</td><td>None (no cube rules on either cube)</td></tr>
+    <tr><td>Cell security</td><td>Not enabled</td></tr>
+    <tr><td>AI pre-analysis</td><td>Not performed</td></tr>
+  </table>
+
+  
+  <h2 id="schema">2. Schema — Cubes &amp; Dimensions</h2>
+  <p>TM1 databases use a multidimensional model. Each <em>cube</em> is defined by an ordered list of <em>dimensions</em>; the intersection of members from each dimension holds a value (numeric or string).</p>
+
+  <h3>Cube Summary</h3>
+  <table>
+    <tr><th>Cube Name</th><th>Purpose</th><th>Dimensions</th><th>Rules</th><th>Cell Security</th></tr>
+    <tr>
+      <td><code>cc_Change Control Index</code></td>
+      <td>Object-level change register</td>
+      <td>2</td>
+      <td>No</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code>cc_Issue Summary</code></td>
+      <td>Ticket count aggregations</td>
+      <td>6</td>
+      <td>No</td>
+      <td>No</td>
+    </tr>
+  </table>
+
+  <h3>Dimension Summary</h3>
+  <table>
+    <tr><th>Dimension</th><th>Used In Cube(s)</th><th>Role</th></tr>
+    <tr><td><code>cc_CC Object</code></td><td>cc_Change Control Index</td><td>Row key — database objects being tracked</td></tr>
+    <tr><td><code>cc_CC Measure</code></td><td>cc_Change Control Index</td><td>Column key — attributes of each change record</td></tr>
+    <tr><td><code>cc_Delivery Status</code></td><td>cc_Issue Summary</td><td>Workflow lifecycle stage</td></tr>
+    <tr><td><code>cc_Priority</code></td><td>cc_Issue Summary</td><td>Issue urgency classification</td></tr>
+    <tr><td><code>cc_Issue Category</code></td><td>cc_Issue Summary</td><td>Functional area of the issue</td></tr>
+    <tr><td><code>cc_Issue Size</code></td><td>cc_Issue Summary</td><td>Effort / complexity estimate</td></tr>
+    <tr><td><code>cc_Issue Nature</code></td><td>cc_Issue Summary</td><td>Issue classification (defect vs enhancement)</td></tr>
+    <tr><td><code>cc_Summary Measure</code></td><td>cc_Issue Summary</td><td>Measures dimension (currently: Ticket Count)</td></tr>
+  </table>
+
+  
+  <h2 id="cube1">3. Cube: cc_Change Control Index</h2>
+  <div class="callout">
+    <strong>Unique ID:</strong> <code>a9fde708-9249-4e01-9c38-a780c31f9de5</code>
+  </div>
+  <p>
+    This cube acts as a <strong>change register / inventory</strong> for all TM1 objects across environments. Each row is a database object (a cube, dimension, process, security object, etc.) and each column is an attribute of that object's change record. It functions as the source-of-truth for release management and deployment tracking.
+  </p>
+
+  <h4>Dimension 1 — cc_CC Object (rows)</h4>
+  <p>Contains every tracked database object. Objects span multiple categories:</p>
+  <table>
+    <tr><th>Member Category</th><th>Example Members</th><th>Description</th></tr>
+    <tr><td>System / Utility cubes</td><td><code>sys_Upload Mapping</code>, <code>sys_Application</code>, <code>sys_Client Preferences</code></td><td>Internal system cubes</td></tr>
+    <tr><td>Staging cubes</td><td><code>Volume Input Staging</code></td><td>Data staging areas</td></tr>
+    <tr><td>Security objects</td><td><code>}ProcessSecurity</code>, <code>}CubeSecurity</code>, <code>}CellSecurity_Costing Approval</code>, <code>}ElementAttributes_}Groups</code></td><td>TM1 native security control objects (prefix <code>}</code>)</td></tr>
+    <tr><td>Business cubes</td><td><code>Costing Approval</code>, <code>Costing Assumption SME</code></td><td>Core application cubes</td></tr>
+    <tr><td>Dimensions</td><td><code>Account Category</code>, <code>APS Level</code>, <code>Budget Round Year Type</code>, <code>Cost Centre</code></td><td>TM1 dimensions tracked as objects</td></tr>
+    <tr><td>Measure dimensions</td><td><code>Costing Input Measure</code>, <code>Volume Input Measure</code>, <code>Funding Model Measure</code>, <code>Costing Option Details Measure</code></td><td>Measure dimensions for respective cubes</td></tr>
+    <tr><td>Validation objects</td><td><code>sys_Volume Input Validation</code>, <code>sys_Funding Model Validation</code></td><td>Validation support cubes</td></tr>
+    <tr><td>Row index</td><td><code>Row ID</code></td><td>Numeric row identifier</td></tr>
+    <tr><td>All rollup</td><td><code>All Objects</code></td><td>Consolidation member — all objects</td></tr>
+  </table>
+
+  <h4>Dimension 2 — cc_CC Measure (columns)</h4>
+  <p>Each member is a field/attribute of the change record. All values are stored as strings.</p>
+  <table>
+    <tr><th>Member</th><th>Data Type</th><th>Description</th></tr>
+    <tr><td><code>Ticket</code></td><td>String</td><td>Change / defect ticket reference number</td></tr>
+    <tr><td><code>Pkg Date</code></td><td>String (date)</td><td>Date the change package was created</td></tr>
+    <tr><td><code>Developer</code></td><td>String</td><td>Developer responsible for the change</td></tr>
+    <tr><td><code>Path Filename</code></td><td>String</td><td>File system path and filename of the object</td></tr>
+    <tr><td><code>Object Type</code></td><td>String</td><td>TM1 object type (Cube, Dimension, Process, etc.)</td></tr>
+    <tr><td><code>What Changed</code></td><td>String</td><td>Free-text description of the change</td></tr>
+    <tr><td><code>Actions on Deployment</code></td><td>String</td><td>Manual steps required during deployment</td></tr>
+    <tr><td><code>Migration Action</code></td><td>String</td><td>Type of migration action (e.g. Deploy, Delete, Rename)</td></tr>
+    <tr><td><code>DEV Last Changed</code></td><td>String (date)</td><td>Timestamp of last change in DEV</td></tr>
+    <tr><td><code>TEST Last Changed</code></td><td>String (date)</td><td>Timestamp of last change in TEST</td></tr>
+    <tr><td><code>PRD Last Changed</code></td><td>String (date)</td><td>Timestamp of last change in PRD</td></tr>
+    <tr><td><code>DEV Release Group</code></td><td>String</td><td>Release group/sprint assigned in DEV</td></tr>
+    <tr><td><code>TEST Release Group</code></td><td>String</td><td>Release group/sprint assigned in TEST</td></tr>
+    <tr><td><code>JSON Format</code></td><td>String (JSON)</td><td>Full record serialised as JSON (for API/export use)</td></tr>
+    <tr><td><code>DEV Object Count</code></td><td>Numeric</td><td>Count of objects in the DEV release group</td></tr>
+    <tr><td><code>TEST Object Count</code></td><td>Numeric</td><td>Count of objects in the TEST release group</td></tr>
+  </table>
+
+  
+  <h2 id="cube2">4. Cube: cc_Issue Summary</h2>
+  <div class="callout">
+    <strong>Unique ID:</strong> <code>b878abec-b2c5-4e4a-b26e-52bd421d84a3</code>
+  </div>
+  <p>
+    This cube stores <strong>pre-aggregated ticket counts</strong> sliced across multiple classification dimensions. It is refreshed from the issue register via the <code>cc_Refresh_IssueSummary</code> process and drives the dashboard views. The single measure is <em>Ticket Count</em>.
+  </p>
+
+  <h4>Dimension Overview</h4>
+  <table>
+    <tr><th>#</th><th>Dimension</th><th>Role in Cube</th></tr>
+    <tr><td>1</td><td><code>cc_Delivery Status</code></td><td>Workflow stage (row axis in most views)</td></tr>
+    <tr><td>2</td><td><code>cc_Priority</code></td><td>Issue urgency (column axis in most views)</td></tr>
+    <tr><td>3</td><td><code>cc_Issue Category</code></td><td>Functional area classification (filter/slice)</td></tr>
+    <tr><td>4</td><td><code>cc_Issue Size</code></td><td>Effort size estimate (filter/slice)</td></tr>
+    <tr><td>5</td><td><code>cc_Issue Nature</code></td><td>Defect vs enhancement (filter/slice)</td></tr>
+    <tr><td>6</td><td><code>cc_Summary Measure</code></td><td>Measures holder (Ticket Count)</td></tr>
+  </table>
+
+  
+  <h2 id="dimensions">5. Dimension Specifications</h2>
+
+  <h3>cc_Delivery Status</h3>
+  <p>Represents the ordered workflow lifecycle of a ticket from requirement through to closure. Members are prefixed with a sequence number for natural sort order.</p>
+  <table>
+    <tr><th>Member</th><th>Stage Owner</th><th>Consolidation</th></tr>
+    <tr><td><code>010 - All - Requirements &amp; Design</code></td><td>All</td><td rowspan="2" style="vertical-align:middle"><code>Open</code></td></tr>
+    <tr><td><code>020 - Sys Admin - Ready to Start</code></td><td>Sys Admin</td></tr>
+    <tr><td><code>030 - Vendor - In Development</code></td><td>Vendor</td><td></td></tr>
+    <tr><td><code>040 - Vendor - Unit Testing</code></td><td>Vendor</td><td></td></tr>
+    <tr><td><code>050 - Vendor - Unit Test Passed</code></td><td>Vendor</td><td></td></tr>
+    <tr><td><code>060 - Costing - UAT Sprint</code></td><td>Costing team</td><td></td></tr>
+    <tr><td><code>070 - Costing - UAT Passed</code></td><td>Costing team</td><td></td></tr>
+    <tr><td><code>080 - Costing - Costing Approved</code></td><td>Costing team</td><td></td></tr>
+    <tr><td><code>090 - Sys Admin - Fin Sys Approved</code></td><td>Sys Admin</td><td></td></tr>
+    <tr><td><code>100 - Vendor - Packaged for Release</code></td><td>Vendor</td><td></td></tr>
+    <tr><td><code>110 - Vendor - Released to Prod</code></td><td>Vendor</td><td></td></tr>
+    <tr><td><code>120 - Closed</code></td><td>—</td><td rowspan="2" style="vertical-align:middle"><code>Closed</code></td></tr>
+    <tr><td><code>130 - On Hold</code></td><td>—</td></tr>
+    <tr><td colspan="2"><em>Rollups:</em> <code>Open</code>, <code>Closed</code>, <code>All Delivery Statuses</code></td><td></td></tr>
+  </table>
+
+  <h3>cc_Priority</h3>
+  <div class="dim-grid">
+    <div class="dim-card">
+      <div class="dim-card-name">Leaf Members</div>
+      <div class="dim-members">Critical  |  High  |  Medium  |  Low</div>
+    </div>
+    <div class="dim-card">
+      <div class="dim-card-name">Rollup</div>
+      <div class="dim-members">All Priorities</div>
+    </div>
+  </div>
+
+  <h3>cc_Issue Category</h3>
+  <p>Classifies issues by the functional area affected. Used to slice the Issue Summary cube.</p>
+  <table>
+    <tr><th>Member</th><th>Description</th></tr>
+    <tr><td><code>Data Input UX</code></td><td>Issues with data entry user interfaces</td></tr>
+    <tr><td><code>Costing Metadata UX</code></td><td>Issues with costing metadata screens</td></tr>
+    <tr><td><code>Approval UX</code></td><td>Issues with the approval workflow UI</td></tr>
+    <tr><td><code>Reporting UX</code></td><td>Issues with reports and output views</td></tr>
+    <tr><td><code>Business Rules</code></td><td>Calculation or rule logic defects/changes</td></tr>
+    <tr><td><code>Internal Data Flow</code></td><td>TI process / data pipeline issues</td></tr>
+    <tr><td><code>Performance</code></td><td>Speed, memory, or scalability issues</td></tr>
+    <tr><td><code>Workflow</code></td><td>Business process/workflow control issues</td></tr>
+    <tr><td><code>Email</code></td><td>Email notification issues</td></tr>
+    <tr><td><code>Security</code></td><td>Access control or permission issues</td></tr>
+    <tr><td><code>System Integration</code></td><td>Integration with external systems</td></tr>
+    <tr><td><code>Compliance</code></td><td>Regulatory or audit compliance issues</td></tr>
+    <tr><td><code>Other</code></td><td>Uncategorised issues</td></tr>
+    <tr><td><code>All Categories</code></td><td><em>Rollup of all above</em></td></tr>
+  </table>
+
+  <h3>cc_Issue Size</h3>
+  <div class="dim-grid">
+    <div class="dim-card">
+      <div class="dim-card-name">Leaf Members (T-shirt sizing)</div>
+      <div class="dim-members">S (Small)  |  M (Medium)  |  L (Large)  |  XL (Extra Large)</div>
+    </div>
+    <div class="dim-card">
+      <div class="dim-card-name">Rollup</div>
+      <div class="dim-members">All Sizes</div>
+    </div>
+  </div>
+
+  <h3>cc_Issue Nature</h3>
+  <div class="dim-grid">
+    <div class="dim-card">
+      <div class="dim-card-name">Leaf Members</div>
+      <div class="dim-members">Production Issue  |  Enhancement</div>
+    </div>
+    <div class="dim-card">
+      <div class="dim-card-name">Rollup</div>
+      <div class="dim-members">All Natures</div>
+    </div>
+  </div>
+
+  <h3>cc_Summary Measure</h3>
+  <p>Single-member measures dimension holding the aggregation metric for <code>cc_Issue Summary</code>.</p>
+  <table>
+    <tr><th>Member</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>Ticket Count</code></td><td>Numeric</td><td>Count of tickets matching the dimension intersection</td></tr>
+  </table>
+
+  
+  <h2 id="relationships">6. Relationships &amp; Data Model</h2>
+  <p>The two cubes are logically related: <code>cc_Change Control Index</code> is the <strong>detail store</strong>; <code>cc_Issue Summary</code> is the <strong>aggregated summary</strong> derived from an issue register (likely stored separately or loaded from a source system). The refresh process bridges them.</p>
+
+  <div class="flow">
+    <div class="flow-box">Source Data<br /><small>(CSV / Jira / external)</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box">cc_Load_IssueSampleData<br /><small>(TI Process)</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box">Issue Register<br /><small>(internal TM1 store)</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box">cc_Refresh_IssueSummary<br /><small>(TI Process)</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box" style="background:#dbeafe">cc_Issue Summary<br /><small>(Cube)</small></div>
+  </div>
+
+  <div class="flow">
+    <div class="flow-box">Source Data<br /><small>(CSV / manual)</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box">cc_Load_ChangeControlSampleData<br /><small>(TI Process)</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box" style="background:#dbeafe">cc_Change Control Index<br /><small>(Cube)</small></div>
+  </div>
+
+  <h4>Key Shared Concepts</h4>
+  <ul>
+    <li>A <strong>Ticket</strong> number appears in both cubes — in <code>cc_Change Control Index</code> as a cell value (<code>cc_CC Measure.Ticket</code>), and implicitly in <code>cc_Issue Summary</code> as the unit being counted.</li>
+    <li>Both cubes use the <code>cc_</code> naming prefix, indicating they belong to the same Change Control application module.</li>
+    <li>There are no TM1 <em>rules</em> on either cube — all calculations are handled in TI processes.</li>
+  </ul>
+
+  
+  <h2 id="views">7. Saved Views</h2>
+
+  <h3>cc_Change Control Index — Views</h3>
+  <table>
+    <tr><th>View Name</th><th>Type</th><th>Purpose</th></tr>
+    <tr><td>Change Control Index - All Objects</td><td>MDX</td><td>Full listing of all tracked database objects across all measures</td></tr>
+    <tr><td>Change Control Index - Processes</td><td>MDX</td><td>Filtered view showing only TM1 Process-type objects</td></tr>
+  </table>
+
+  <h3>cc_Issue Summary — Dashboard Views</h3>
+  <table>
+    <tr><th>View Name</th><th>Rows</th><th>Columns</th><th>Purpose</th></tr>
+    <tr><td>Dashboard - Category x Priority</td><td>Issue Category</td><td>Priority</td><td>Ticket counts by functional area and priority</td></tr>
+    <tr><td>Dashboard - Nature x Priority</td><td>Issue Nature</td><td>Priority</td><td>Defect vs enhancement split by priority</td></tr>
+    <tr><td>Dashboard - Size x Priority</td><td>Issue Size</td><td>Priority</td><td>Effort sizing distribution by priority</td></tr>
+    <tr><td>Dashboard - Status by Priority</td><td>Delivery Status</td><td>Priority</td><td>Workflow status heatmap by priority (bar/table)</td></tr>
+    <tr><td>Dashboard - Status x Priority</td><td>Delivery Status</td><td>Priority</td><td>Cross-tab of workflow stage vs priority</td></tr>
+  </table>
+
+  
+  <h2 id="processes">8. TurboIntegrator Processes</h2>
+  <p>All 11 processes follow the <code>cc_</code> naming convention. They are grouped by function:</p>
+
+  <h3>Setup Processes — build dimension structures</h3>
+  <table>
+    <tr><th>Process Name</th><th>Description</th></tr>
+    <tr><td><code>cc_Setup_CCMeasure_Dimension</code></td><td>Creates/rebuilds the <code>cc_CC Measure</code> dimension and its members</td></tr>
+    <tr><td><code>cc_Setup_CCObject_Dimension</code></td><td>Creates/rebuilds the <code>cc_CC Object</code> dimension hierarchy</td></tr>
+    <tr><td><code>cc_Setup_IssueMeasure_Dimension</code></td><td>Creates/rebuilds issue measure dimensions</td></tr>
+    <tr><td><code>cc_Setup_Summary_Dimensions</code></td><td>Creates/rebuilds all summary dimensions (Delivery Status, Priority, Category, Size, Nature, Summary Measure)</td></tr>
+    <tr><td><code>cc_Setup_Ticket_Dimension</code></td><td>Creates/rebuilds the ticket dimension used by the issue register</td></tr>
+  </table>
+
+  <h3>Load / Data Processes — populate cubes with data</h3>
+  <table>
+    <tr><th>Process Name</th><th>Description</th></tr>
+    <tr><td><code>cc_Load_ChangeControlSampleData</code></td><td>Loads sample data into <code>cc_Change Control Index</code>. Run this to populate the cube for testing.</td></tr>
+    <tr><td><code>cc_Load_IssueSampleData</code></td><td>Loads sample issue data into the issue register store. Run before <code>cc_Refresh_IssueSummary</code>.</td></tr>
+  </table>
+
+  <h3>Refresh / Maintenance Processes</h3>
+  <table>
+    <tr><th>Process Name</th><th>Description</th></tr>
+    <tr><td><code>cc_Rebuild_IssueTracker</code></td><td>Full rebuild of the issue tracker — clears and reloads all issue data and dimensions</td></tr>
+    <tr><td><code>cc_Refresh_IssueSummary</code></td><td>Incrementally refreshes <code>cc_Issue Summary</code> from the issue register. Run after any issue data changes.</td></tr>
+    <tr><td><code>cc_Fix_IssueMeasure_StringTypes</code></td><td>Data fix utility — corrects string type assignments on issue measure dimension members</td></tr>
+  </table>
+
+  <h3>Debug / Utility Processes</h3>
+  <table>
+    <tr><th>Process Name</th><th>Description</th></tr>
+    <tr><td><code>cc_Debug_ReadIssueTracker</code></td><td>Diagnostic process for reading and logging issue tracker state. Use for troubleshooting data issues.</td></tr>
+  </table>
+
+  
+  <h2 id="access">9. Access Patterns &amp; MDX Examples</h2>
+
+  <div class="callout callout-warn">
+    Neither cube has been pre-analysed by the AI engine. All data access must use MDX queries directly. The <code>get_data_from_data_explorer</code> and <code>get_MDX_for_recommended_view</code> tools are unavailable for these cubes.
+  </div>
+
+  <h3>Query: All Objects in Change Control Index</h3>
+  <pre><code>SELECT
+  {
+    [cc_CC Measure].[cc_CC Measure].[Ticket],
+    [cc_CC Measure].[cc_CC Measure].[Developer],
+    [cc_CC Measure].[cc_CC Measure].[Object Type],
+    [cc_CC Measure].[cc_CC Measure].[Path Filename],
+    [cc_CC Measure].[cc_CC Measure].[Migration Action]
+  } ON COLUMNS,
+  { TM1FILTERBYLEVEL( { TM1SUBSETALL( [cc_CC Object] ) }, 0) } ON ROWS
+FROM [cc_Change Control Index]</code></pre>
+
+  <h3>Query: Filter Only Process-Type Objects</h3>
+  <pre><code>SELECT
+  {
+    [cc_CC Measure].[cc_CC Measure].[Ticket],
+    [cc_CC Measure].[cc_CC Measure].[Developer],
+    [cc_CC Measure].[cc_CC Measure].[DEV Release Group],
+    [cc_CC Measure].[cc_CC Measure].[TEST Release Group]
+  } ON COLUMNS,
+  {
+    FILTER(
+      TM1FILTERBYLEVEL( { TM1SUBSETALL( [cc_CC Object] ) }, 0),
+      [cc_Change Control Index].(
+        [cc_CC Measure].[cc_CC Measure].[Object Type]
+      ) = "Process"
+    )
+  } ON ROWS
+FROM [cc_Change Control Index]</code></pre>
+
+  <h3>Query: Issue Ticket Counts — Status × Priority Dashboard</h3>
+  <pre><code>SELECT
+  {
+    [cc_Priority].[cc_Priority].[Critical],
+    [cc_Priority].[cc_Priority].[High],
+    [cc_Priority].[cc_Priority].[Medium],
+    [cc_Priority].[cc_Priority].[Low],
+    [cc_Priority].[cc_Priority].[All Priorities]
+  } ON COLUMNS,
+  { TM1FILTERBYLEVEL( { TM1SUBSETALL( [cc_Delivery Status] ) }, 0) } ON ROWS
+FROM [cc_Issue Summary]
+WHERE (
+  [cc_Issue Category].[cc_Issue Category].[All Categories],
+  [cc_Issue Size].[cc_Issue Size].[All Sizes],
+  [cc_Issue Nature].[cc_Issue Nature].[All Natures],
+  [cc_Summary Measure].[cc_Summary Measure].[Ticket Count]
+)</code></pre>
+
+  <h3>Query: Open Issues by Category (excluding closed)</h3>
+  <pre><code>SELECT
+  {
+    [cc_Priority].[cc_Priority].[Critical],
+    [cc_Priority].[cc_Priority].[High],
+    [cc_Priority].[cc_Priority].[Medium],
+    [cc_Priority].[cc_Priority].[Low]
+  } ON COLUMNS,
+  { [cc_Issue Category].[cc_Issue Category].MEMBERS } ON ROWS
+FROM [cc_Issue Summary]
+WHERE (
+  [cc_Delivery Status].[cc_Delivery Status].[Open],
+  [cc_Issue Size].[cc_Issue Size].[All Sizes],
+  [cc_Issue Nature].[cc_Issue Nature].[All Natures],
+  [cc_Summary Measure].[cc_Summary Measure].[Ticket Count]
+)</code></pre>
+
+  <h3>Query: Change Control DEV vs TEST Object Counts</h3>
+  <pre><code>SELECT
+  {
+    [cc_CC Measure].[cc_CC Measure].[DEV Object Count],
+    [cc_CC Measure].[cc_CC Measure].[TEST Object Count]
+  } ON COLUMNS,
+  {
+    [cc_CC Object].[cc_CC Object].[All Objects]
+  } ON ROWS
+FROM [cc_Change Control Index]</code></pre>
+
+  
+  <h2 id="performance">10. Performance Considerations</h2>
+  <ul>
+    <li><strong>Small model</strong> — Both cubes have very few dimensions (2 and 6), so in-memory sparsity is not a concern at current scale.</li>
+    <li><strong>String-heavy cube</strong> — <code>cc_Change Control Index</code> stores primarily string values (ticket numbers, filenames, descriptions). TM1 string cells are stored differently from numeric cells; avoid large FILTER operations over string attributes in favour of pre-sorted subsets.</li>
+    <li><strong>No rules</strong> — Neither cube has rules engine overhead. All consolidations are native TM1 aggregations.</li>
+    <li><strong>Sparse data</strong> — The cubes are currently empty (all zeros in live data). After loading sample data via the TI processes, expect low density — use <code>FILTER</code> or <code>NON EMPTY</code> in MDX to avoid returning sparse zero cells.</li>
+    <li><strong>MDX filtering tip</strong> — When querying <code>cc_CC Object</code>, always use <code>TM1FILTERBYLEVEL(..., 0)</code> to exclude consolidation members (e.g. <code>All Objects</code>) from row results.</li>
+    <li><strong>Refresh order</strong> — Always run <code>cc_Load_IssueSampleData</code> before <code>cc_Refresh_IssueSummary</code>. Running the refresh on an empty source will zero out all summary cells.</li>
+  </ul>
+
+  
+  <h2 id="integration">11. Integration Points</h2>
+
+  <h3>Other db5 Servers</h3>
+  <table>
+    <tr><th>Server</th><th>Relationship</th><th>Notes</th></tr>
+    <tr><td><code>dfat_bms</code></td><td>Likely the production counterpart or related financial system</td><td>The <code>cc_CC Object</code> dimension contains members matching objects in a DFAT Budget Management System (BMS) application — suggesting bobPlayground is a development clone or prototype for that environment.</td></tr>
+    <tr><td><code>sdata</code></td><td>Unknown — likely a shared data or source data server</td><td>No direct references found in bobPlayground's current cube/process structure.</td></tr>
+  </table>
+
+  <h3>Application Domain References</h3>
+  <p>Object names in <code>cc_CC Object</code> reveal the application this database is built for:</p>
+  <ul>
+    <li><strong>Costing Application</strong> — objects like <code>Costing Approval</code>, <code>Costing Input Measure</code>, <code>Costing Assumption SME</code> indicate a budget/costing module</li>
+    <li><strong>Volume Input</strong> — <code>Volume Input Staging</code>, <code>Volume Input Measure</code> indicate a volume driver input module</li>
+    <li><strong>Funding Model</strong> — <code>Funding Model Measure</code> indicates a funding allocation module</li>
+    <li><strong>Security objects</strong> — <code>}CellSecurity_Costing Approval</code> implies cell-level security is used in the parent application</li>
+  </ul>
+
+  <h3>External System Indicators</h3>
+  <ul>
+    <li><strong>Issue tracker integration</strong> — The <code>cc_Debug_ReadIssueTracker</code> process name implies an external issue tracking system (e.g. Jira, ServiceNow) is consumed as a data source.</li>
+    <li><strong>Email notifications</strong> — <code>sys_Email Text</code> in <code>cc_CC Object</code> and <code>Email</code> as an issue category confirm email notification functionality exists in the parent application.</li>
+    <li><strong>JSON export</strong> — The <code>JSON Format</code> measure in <code>cc_CC Measure</code> suggests API or system integration endpoints that consume JSON-serialised change records.</li>
+  </ul>
+
+  
+  <h2 id="operations">12. Maintenance &amp; Operational Notes</h2>
+
+  <h3>Initial Setup Sequence</h3>
+  <p>To fully initialise the bobPlayground database from scratch, run processes in this order:</p>
+  <ol>
+    <li><code>cc_Setup_Summary_Dimensions</code> — creates all Issue Summary dimensions</li>
+    <li><code>cc_Setup_CCMeasure_Dimension</code> — creates the CC Measure dimension</li>
+    <li><code>cc_Setup_CCObject_Dimension</code> — creates the CC Object dimension</li>
+    <li><code>cc_Setup_IssueMeasure_Dimension</code> — creates issue measure dimensions</li>
+    <li><code>cc_Setup_Ticket_Dimension</code> — creates the ticket dimension</li>
+    <li><code>cc_Load_ChangeControlSampleData</code> — loads change control test data</li>
+    <li><code>cc_Load_IssueSampleData</code> — loads issue tracker test data</li>
+    <li><code>cc_Refresh_IssueSummary</code> — populates the summary cube</li>
+  </ol>
+
+  <h3>Routine Refresh</h3>
+  <ul>
+    <li>Run <code>cc_Refresh_IssueSummary</code> after any issue data update to keep summary views current.</li>
+    <li>Run <code>cc_Rebuild_IssueTracker</code> for a full reset — this clears and reloads all issue data.</li>
+    <li>Use <code>cc_Debug_ReadIssueTracker</code> when diagnosing incorrect summary counts.</li>
+  </ul>
+
+  <h3>Data Fix Utility</h3>
+  <p>If string type errors appear on issue measure members, run <code>cc_Fix_IssueMeasure_StringTypes</code>. This is a one-time correction process.</p>
+
+  <h3>Naming Conventions</h3>
+  <table>
+    <tr><th>Prefix</th><th>Meaning</th></tr>
+    <tr><td><code>cc_</code></td><td>Change Control application object</td></tr>
+    <tr><td><code>sys_</code></td><td>System / utility cube or dimension</td></tr>
+    <tr><td><code>}</code></td><td>TM1 native security/control object (do not rename)</td></tr>
+  </table>
+
+  <h3>AI Analysis</h3>
+  <p>Neither cube has been pre-analysed. To enable natural language querying and the Data Explorer tool, the cubes must be submitted for AI analysis via the Planning Analytics Workspace administration interface. Until then, all programmatic access requires explicit MDX.</p>
+
+  <div class="callout callout-warn">
+    <strong>Note:</strong> As a playground environment, this database should not be used for production workloads. Data may be reset at any time by running setup or rebuild processes.
+  </div>
+
+</div>
+<footer>Made with IBM Bob</footer>
+</body>
+</html>

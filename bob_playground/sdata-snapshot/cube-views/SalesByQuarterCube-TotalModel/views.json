@@ -1,6 +1,0 @@
-{
-  "views": [
-    { "name": "Drill",                 "viewType": "nativeview", "uniqueID": "7e92cccc-a474-433f-a093-b77a5f398e55" },
-    { "name": "Drill_to_detailed_data","viewType": "nativeview", "uniqueID": "976716fa-4943-4921-91a1-14028854bf1f" }
-  ]
-}

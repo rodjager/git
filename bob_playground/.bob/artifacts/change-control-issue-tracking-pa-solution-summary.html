@@ -1,0 +1,172 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Change Control &amp; Issue Tracking — PA Solution Summary</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; font-size: 14px; line-height: 1.6; color: #1f2328; background: #ffffff; }
+  .page { max-width: 760px; margin: 0 auto; padding: 40px 24px 60px; }
+  h1 { font-size: 22px; font-weight: 700; color: #1f2328; border-bottom: 2px solid #3b82d4; padding-bottom: 8px; margin-bottom: 4px; }
+  .subtitle { font-size: 12px; color: #57606a; margin-bottom: 32px; }
+  h2 { font-size: 15px; font-weight: 700; color: #1f2328; margin: 28px 0 10px; border-left: 3px solid #3b82d4; padding-left: 10px; }
+  h3 { font-size: 13px; font-weight: 600; color: #1f2328; margin: 16px 0 6px; }
+  p { margin-bottom: 10px; color: #1f2328; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 13px; }
+  th { background: #f7f8fa; color: #1f2328; font-weight: 600; text-align: left; padding: 7px 10px; border: 1px solid #e5e7eb; }
+  td { padding: 6px 10px; border: 1px solid #e5e7eb; vertical-align: top; }
+  tr:nth-child(even) td { background: #f7f8fa; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+  .badge-blue  { background: #dbeafe; color: #1d4ed8; }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-amber { background: #fef9c3; color: #92400e; }
+  .badge-gray  { background: #f3f4f6; color: #374151; }
+  ul { margin: 0 0 12px 20px; }
+  li { margin-bottom: 3px; }
+  .section-card { border: 1px solid #e5e7eb; border-radius: 6px; padding: 16px 18px; margin-bottom: 18px; background: #f7f8fa; }
+  .dim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .dim-box { border: 1px solid #e5e7eb; border-radius: 4px; padding: 10px 12px; background: #ffffff; }
+  .dim-box h4 { font-size: 12px; font-weight: 700; color: #3b82d4; margin-bottom: 6px; }
+  .dim-box ul { margin-left: 14px; font-size: 12px; }
+  code { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 3px; padding: 1px 5px; font-size: 12px; font-family: "Consolas", "Courier New", monospace; color: #7c5cd8; }
+  .flow { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; font-size: 12px; }
+  .flow-step { background: #dbeafe; color: #1d4ed8; border-radius: 4px; padding: 4px 8px; font-weight: 600; white-space: nowrap; }
+  .flow-arrow { color: #57606a; font-size: 14px; }
+  .footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid #e5e7eb; text-align: center; font-size: 12px; color: #57606a; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Change Control &amp; Issue Tracking — Planning Analytics Solution</h1>
+  <p class="subtitle">bobPlayground TM1 server  |  Delivered November 2026  |  Corporate Financial Systems</p>
+
+  <h2>1. Overview</h2>
+  <p>This solution implements a fully governed <strong>Issue &amp; Change Control tracking environment</strong> directly inside Planning Analytics (TM1). It replaces the existing Excel-based tracker and change index with two purpose-built cubes, sample data loaded from the source documents, and published views ready for PAW dashboards.</p>
+  <p>The design is aligned to the <em>TM1 Administrative Governance Framework</em> (August 2026), which mandates controlled DEV → TEST → PROD promotion, weekly sprint planning, and formal production release records.</p>
+
+  <h2>2. Objects Delivered</h2>
+  <table>
+    <tr><th>Object</th><th>Type</th><th>Purpose</th></tr>
+    <tr><td><code>cc_Ticket</code></td><td>Dimension</td><td>Ticket ID dimension with PRD / ENH / UAT consolidations. 75 sample tickets loaded.</td></tr>
+    <tr><td><code>cc_Issue Measure</code></td><td>Dimension</td><td>27 data fields: title, priority, size, category, delivery status, dates, responsible person, build days, etc.</td></tr>
+    <tr><td><code>cc_CC Object</code></td><td>Dimension</td><td>TM1 object name dimension (Cubes, Dimensions, Processes, Rules, Applications). ~90 sample objects.</td></tr>
+    <tr><td><code>cc_CC Measure</code></td><td>Dimension</td><td>16 change control fields: Ticket, Developer, Object Type, Migration Action, DEV/TEST/PRD dates, object counts, JSON format.</td></tr>
+    <tr><td><code>cc_Issue Tracker</code></td><td>Cube</td><td>Primary issue &amp; enhancement tracker. Dimensions: cc_Ticket × cc_Issue Measure.</td></tr>
+    <tr><td><code>cc_Change Control Index</code></td><td>Cube</td><td>Object-level change log. Dimensions: cc_CC Object × cc_CC Measure.</td></tr>
+    <tr><td><code>cc_Setup_IssueMeasure_Dimension</code></td><td>TI Process</td><td>Creates / rebuilds the cc_Issue Measure dimension.</td></tr>
+    <tr><td><code>cc_Setup_Ticket_Dimension</code></td><td>TI Process</td><td>Creates / rebuilds the cc_Ticket dimension with all ticket members.</td></tr>
+    <tr><td><code>cc_Setup_CCObject_Dimension</code></td><td>TI Process</td><td>Creates / rebuilds the cc_CC Object dimension grouped by TM1 type.</td></tr>
+    <tr><td><code>cc_Setup_CCMeasure_Dimension</code></td><td>TI Process</td><td>Creates / rebuilds the cc_CC Measure dimension.</td></tr>
+    <tr><td><code>cc_Load_IssueSampleData</code></td><td>TI Process</td><td>Loads 25+ sample tickets from the Production Improvement Tracker (Releases 1–6).</td></tr>
+    <tr><td><code>cc_Load_ChangeControlSampleData</code></td><td>TI Process</td><td>Loads ~20 sample change control records from the Change Control Index spreadsheet.</td></tr>
+  </table>
+
+  <h2>3. Views Created</h2>
+  <table>
+    <tr><th>View Name</th><th>Cube</th><th>Description</th></tr>
+    <tr><td>Issue Tracker — All Open Tickets</td><td>cc_Issue Tracker</td><td>All tickets × key fields (title, priority, size, nature, category, status, release date, responsible).</td></tr>
+    <tr><td>Issue Tracker — PRD Tickets</td><td>cc_Issue Tracker</td><td>Production Issues only, same columns.</td></tr>
+    <tr><td>Issue Tracker — ENH Tickets</td><td>cc_Issue Tracker</td><td>Enhancements only, same columns.</td></tr>
+    <tr><td>Change Control Index — All Objects</td><td>cc_Change Control Index</td><td>All TM1 objects × ticket, developer, type, migration action, environment dates, object counts.</td></tr>
+    <tr><td>Change Control Index — Processes</td><td>cc_Change Control Index</td><td>TI Processes only × core change control fields.</td></tr>
+  </table>
+
+  <h2>4. Data Model</h2>
+  <div class="dim-grid">
+    <div class="dim-box">
+      <h4>cc_Issue Tracker cube</h4>
+      <ul>
+        <li><strong>Rows:</strong> cc_Ticket (PRD001… ENH…. UAT…)</li>
+        <li><strong>Cols:</strong> cc_Issue Measure</li>
+        <li>Ticket Title, Notes, Priority</li>
+        <li>Size (S / M / L / XL)</li>
+        <li>Issue Nature (PRD / ENH)</li>
+        <li>Issue Category (10 categories)</li>
+        <li>Delivery Status (11 stages, 010–130)</li>
+        <li>Pack Ready, Pkg Release Date</li>
+        <li>Opened By, Date Opened</li>
+        <li>Responsible, Built Date, Tester</li>
+        <li>Date Approved, Date Closed</li>
+        <li>Rank, Object Count, Build Days</li>
+      </ul>
+    </div>
+    <div class="dim-box">
+      <h4>cc_Change Control Index cube</h4>
+      <ul>
+        <li><strong>Rows:</strong> cc_CC Object (grouped by type)</li>
+        <li><strong>Cols:</strong> cc_CC Measure</li>
+        <li>Ticket, Pkg Date, Developer</li>
+        <li>Path / Filename, Object Type</li>
+        <li>What Changed, Actions on Deployment</li>
+        <li>Migration Action (Pulse Migrate, etc.)</li>
+        <li>DEV / TEST / PRD Last Changed dates</li>
+        <li>DEV / TEST Object Count (conflict flag)</li>
+        <li>DEV Release Group, TEST Release Group</li>
+        <li>JSON Format (for Pulse migration)</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>5. Ticket Dimension Structure</h2>
+  <p>The <code>cc_Ticket</code> dimension uses a three-level consolidation hierarchy:</p>
+  <div class="section-card">
+    <strong>All Tickets</strong><br />
+      ├── <strong>PRD Tickets</strong> — 30 Production Issues (PRD016 → PRD069)<br />
+      ├── <strong>ENH Tickets</strong> — 43 Enhancements (ENH008 → ENH130)<br />
+      └── <strong>UAT Tickets</strong> — 2 UAT items (UAT370, UAT374)
+  </div>
+
+  <h2>6. Delivery Status Pipeline</h2>
+  <div class="flow">
+    <span class="flow-step">010 Requirements &amp; Design</span><span class="flow-arrow">→</span>
+    <span class="flow-step">020 Ready to Start</span><span class="flow-arrow">→</span>
+    <span class="flow-step">030 In Development</span><span class="flow-arrow">→</span>
+    <span class="flow-step">040 Unit Testing</span><span class="flow-arrow">→</span>
+    <span class="flow-step">050 Unit Test Passed</span><span class="flow-arrow">→</span>
+    <span class="flow-step">060 UAT Sprint</span><span class="flow-arrow">→</span>
+    <span class="flow-step">070 UAT Passed</span><span class="flow-arrow">→</span>
+    <span class="flow-step">080 Approved</span><span class="flow-arrow">→</span>
+    <span class="flow-step">090 Fin Sys Approved</span><span class="flow-arrow">→</span>
+    <span class="flow-step">100 Packaged</span><span class="flow-arrow">→</span>
+    <span class="flow-step">110 Released to Prod</span>
+  </div>
+  <p style="font-size:12px;color:#57606a">Plus: 120 — Closed/Cancelled  |  130 — On Hold</p>
+
+  <h2>7. Sample Data Loaded</h2>
+  <table>
+    <tr><th>Release</th><th>Date</th><th>Tickets</th><th>Status</th></tr>
+    <tr><td>Release 1</td><td>14-Oct-26</td><td>PRD041, ENH101, ENH047, ENH072, PRD055, PRD057, ENH125</td><td><span class="badge badge-green">Released to Prod</span></td></tr>
+    <tr><td>Release 2</td><td>21-Oct-26</td><td>ENH112, PRD058, ENH008, ENH114, ENH111, PRD060, PRD039, ENH115, ENH108, PRD046, PRD016</td><td><span class="badge badge-green">Released to Prod</span></td></tr>
+    <tr><td>Release 3</td><td>28-Oct-26</td><td>ENH028, ENH094, PRD059, ENH041, ENH069, ENH104, ENH119, PRD061, PRD062</td><td><span class="badge badge-green">Released to Prod</span></td></tr>
+    <tr><td>Release 4</td><td>04-Nov-26</td><td>ENH109, ENH127, PRD033, PRD063, ENH121, ENH130, PRD067, ENH128</td><td><span class="badge badge-green">Released to Prod</span></td></tr>
+    <tr><td>Release 5</td><td>11-Nov-26</td><td>ENH129, ENH106, ENH045, PRD064, PRD065, PRD031, PRD068, PRD069, PRD066</td><td><span class="badge badge-amber">In Progress (Unit Test / UAT)</span></td></tr>
+    <tr><td>Release 6</td><td>18-Nov-26</td><td>ENH124, ENH017, ENH126</td><td><span class="badge badge-blue">In Development / Ready to Start</span></td></tr>
+  </table>
+
+  <h2>8. Next Steps / Recommended Extensions</h2>
+  <ul>
+    <li><strong>Test Pack tracking cube</strong> — Add a <code>cc_Test Pack</code> cube to record unit test and UAT steps/results, aligned to the <em>Sample - XXX999 - Test Pack.xlsx</em> template (sign-off, requirements, unit test evidence, UAT evidence tabs).</li>
+    <li><strong>Sprint planning dimension</strong> — Add a <code>cc_Sprint</code> dimension to group tickets by weekly sprint cycle per the governance framework (Mon planning → Wed/Thu build → Fri release).</li>
+    <li><strong>Attribute enrichment</strong> — Add string attributes to the <code>cc_Ticket</code> dimension for SE Reference, issue notes and long descriptions.</li>
+    <li><strong>PAW Dashboard</strong> — Build a Planning Analytics Workspace book using the five views above as the data source, replicating the Executive Weekly Brief layout from the sample tracker (delivery status snapshot, open item by delivery stage/priority/category charts).</li>
+    <li><strong>Automated data entry TI</strong> — Create a parameterised <code>cc_Add_Ticket</code> TI process to allow new tickets to be added via PAW input forms without needing Architect access.</li>
+    <li><strong>Conflict detection rule</strong> — Add a cube rule to the <code>cc_Change Control Index</code> to flag objects where <code>DEV Object Count &gt; 1</code> (indicating ticket contention), matching the existing Excel logic in the Object List.</li>
+  </ul>
+
+  <h2>9. Governance Alignment</h2>
+  <div class="section-card">
+    <p>This solution implements the controls described in the <em>TM1 Administrative Governance Framework</em>:</p>
+    <ul>
+      <li><strong>DEV / TEST / PRD tracking</strong> — The Change Control Index cube records last-changed dates for all three environments per object.</li>
+      <li><strong>Release records</strong> — The Issue Tracker captures release dates, responsible developer, pack readiness and approval dates for every ticket.</li>
+      <li><strong>Ticket lifecycle stages</strong> — The 11-stage delivery status pipeline mirrors the weekly sprint cadence (Mon sprint plan → build → unit test → UAT → approve → release).</li>
+      <li><strong>Conflict detection</strong> — DEV and TEST object count columns replicate the existing "conflict flag" (count &gt; 1) in the spreadsheet-based Change Control Index.</li>
+      <li><strong>Audit trail</strong> — String storage of migration action (Pulse Migrate, Delete Object, Other Manual Steps) preserves the deployment record for each object.</li>
+    </ul>
+  </div>
+
+  <div class="footer">Made with IBM Bob</div>
+</div>
+</body>
+</html>

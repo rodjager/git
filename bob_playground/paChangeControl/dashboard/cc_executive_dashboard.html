@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TM1 Change Control &amp; Issue Tracker — Executive Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    background: #f0f2f5;
+    color: #1f2328;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: #1a2744;
+    color: #fff;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid #3b82d4;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .header-logo {
+    width: 36px; height: 36px;
+    background: #3b82d4;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px; color: #fff;
+  }
+  .header-title { font-size: 17px; font-weight: 600; letter-spacing: 0.01em; }
+  .header-sub   { font-size: 11px; opacity: 0.6; margin-top: 2px; }
+  .header-meta  { font-size: 11px; opacity: 0.65; text-align: right; line-height: 1.6; }
+
+  /* ── Layout ── */
+  .page { max-width: 1300px; margin: 0 auto; padding: 20px 24px 48px; }
+
+  /* ── KPI strip ── */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .kpi {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .kpi-val { font-size: 32px; font-weight: 700; line-height: 1; }
+  .kpi-val.red    { color: #dc2626; }
+  .kpi-val.orange { color: #ea580c; }
+  .kpi-val.green  { color: #16a34a; }
+  .kpi-val.blue   { color: #2563eb; }
+  .kpi-val.amber  { color: #d97706; }
+  .kpi-label { font-size: 11px; color: #57606a; margin-top: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* ── Section label ── */
+  .section-label {
+    font-size: 11px; font-weight: 600;
+    color: #57606a;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 10px;
+    border-left: 3px solid #3b82d4;
+    padding-left: 8px;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 600;
+    color: #57606a;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+
+  /* ── Row layouts ── */
+  .row { display: grid; gap: 16px; margin-bottom: 20px; }
+  .row-3     { grid-template-columns: 2fr 1fr 1fr; }
+  .row-2     { grid-template-columns: 1fr 1fr; }
+  .row-2-3   { grid-template-columns: 2fr 3fr; }
+  .row-3-eq  { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* ── Pipeline table ── */
+  .pipeline { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .pipeline th {
+    background: #f7f8fa; border-bottom: 2px solid #e5e7eb;
+    padding: 7px 10px; text-align: left;
+    font-weight: 600; color: #57606a; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .pipeline td { padding: 7px 10px; border-bottom: 1px solid #f0f2f5; vertical-align: middle; }
+  .pipeline tr:last-child td { border-bottom: none; }
+  .pipeline tr:hover td { background: #f7f8fa; }
+  .total-row td { font-weight: 700; background: #f7f8fa; border-top: 2px solid #e5e7eb; }
+
+  /* ── Badge ── */
+  .badge {
+    display: inline-block; padding: 2px 8px;
+    border-radius: 12px; font-size: 10px; font-weight: 600;
+  }
+  .badge-red    { background: #fef2f2; color: #dc2626; }
+  .badge-orange { background: #fff7ed; color: #ea580c; }
+  .badge-amber  { background: #fffbeb; color: #d97706; }
+  .badge-green  { background: #f0fdf4; color: #16a34a; }
+  .badge-blue   { background: #eff6ff; color: #2563eb; }
+  .badge-gray   { background: #f3f4f6; color: #6b7280; }
+  .badge-purple { background: #f5f3ff; color: #7c3aed; }
+
+  /* ── Progress bars ── */
+  .prog-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .prog-label { font-size: 11px; color: #374151; min-width: 160px; }
+  .prog-bar-bg { flex: 1; height: 9px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+  .prog-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+  .prog-count { font-size: 11px; color: #57606a; min-width: 28px; text-align: right; }
+
+  /* ── Ticket list ── */
+  .ticket-list { display: flex; flex-direction: column; gap: 5px; }
+  .ticket-row {
+    display: grid;
+    grid-template-columns: 64px 1fr 72px 90px;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    background: #f7f8fa;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  .ticket-id { font-weight: 700; color: #1f2328; font-family: monospace; font-size: 11px; }
+  .ticket-title { color: #374151; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ticket-stage { font-size: 10px; color: #57606a; }
+
+  /* ── CC table ── */
+  .cc-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .cc-table th {
+    background: #f7f8fa; border-bottom: 2px solid #e5e7eb;
+    padding: 7px 10px; text-align: left;
+    font-weight: 600; color: #57606a; font-size: 11px; text-transform: uppercase;
+  }
+  .cc-table td { padding: 7px 10px; border-bottom: 1px solid #f0f2f5; vertical-align: middle; }
+  .cc-table tr:last-child td { border-bottom: none; }
+  .cc-table tr:hover td { background: #f7f8fa; }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 36px; padding-top: 14px;
+    border-top: 1px solid #e5e7eb;
+    text-align: center; font-size: 11px; color: #9ca3af;
+  }
+</style>
+</head>
+<body>
+
+<!-- ─────────────────────────────────────────────── HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="header-logo">CC</div>
+    <div>
+      <div class="header-title">Change Control &amp; Issue Tracker — Executive Dashboard</div>
+      <div class="header-sub">Planning Analytics · bobPlayground · cc_Issue Tracker &nbsp;|&nbsp; cc_Issue Summary &nbsp;|&nbsp; cc_Change Control Index</div>
+    </div>
+  </div>
+  <div class="header-meta">
+    As at: November 2026<br>
+    Total Tickets: 25 &nbsp;·&nbsp; Open Pipeline: 10 &nbsp;·&nbsp; Released to Prod: 14 &nbsp;·&nbsp; On Hold: 1
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- ─────────────────────────────────────────────── KPI STRIP -->
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="kpi-val">25</div>
+      <div class="kpi-label">Total Tickets</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val red">5</div>
+      <div class="kpi-label">Critical Open</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val orange">10</div>
+      <div class="kpi-label">In Pipeline</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val green">14</div>
+      <div class="kpi-label">Released to Prod</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val blue">11</div>
+      <div class="kpi-label">Enhancements</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val amber">56%</div>
+      <div class="kpi-label">Release Rate</div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────────────── SECTION 1: PIPELINE -->
+  <div class="section-label">Delivery Pipeline — cc_Delivery Status × cc_Priority</div>
+  <div class="row row-2-3">
+
+    <!-- Stage table -->
+    <div class="card">
+      <div class="card-title">Ticket Count by Stage &amp; Priority</div>
+      <table class="pipeline">
+        <thead>
+          <tr>
+            <th>Stage</th>
+            <th style="text-align:right">Crit</th>
+            <th style="text-align:right">High</th>
+            <th style="text-align:right">Med</th>
+            <th style="text-align:right">Low</th>
+            <th style="text-align:right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-gray">010</span> Req &amp; Design</td>
+            <td style="text-align:right">0</td><td style="text-align:right">0</td>
+            <td style="text-align:right">1</td><td style="text-align:right">1</td>
+            <td style="text-align:right"><strong>2</strong></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-blue">020</span> Ready to Start</td>
+            <td style="text-align:right">1</td><td style="text-align:right">0</td>
+            <td style="text-align:right">1</td><td style="text-align:right">0</td>
+            <td style="text-align:right"><strong>2</strong></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-blue">030</span> In Development</td>
+            <td style="text-align:right">0</td><td style="text-align:right">1</td>
+            <td style="text-align:right">0</td><td style="text-align:right">0</td>
+            <td style="text-align:right"><strong>1</strong></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-amber">040</span> Unit Testing</td>
+            <td style="text-align:right">1</td><td style="text-align:right">1</td>
+            <td style="text-align:right">1</td><td style="text-align:right">0</td>
+            <td style="text-align:right"><strong>3</strong></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-amber">050</span> UT Passed</td>
+            <td style="text-align:right">0</td><td style="text-align:right">1</td>
+            <td style="text-align:right">0</td><td style="text-align:right">0</td>
+            <td style="text-align:right"><strong>1</strong></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-orange">060</span> UAT Sprint</td>
+            <td style="text-align:right">0</td><td style="text-align:right">0</td>
+            <td style="text-align:right">1</td><td style="text-align:right">0</td>
+            <td style="text-align:right"><strong>1</strong></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-orange">070</span> UAT Passed</td>
+            <td style="text-align:right">0</td><td style="text-align:right">1</td>
+            <td style="text-align:right">0</td><td style="text-align:right">0</td>
+            <td style="text-align:right"><strong>1</strong></td>
+          </tr>
+          <tr style="background:#f0fdf4;">
+            <td><span class="badge badge-green">110</span> <strong>Released to Prod</strong></td>
+            <td style="text-align:right">3</td><td style="text-align:right">5</td>
+            <td style="text-align:right">5</td><td style="text-align:right">1</td>
+            <td style="text-align:right"><strong>14</strong></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-gray">130</span> On Hold</td>
+            <td style="text-align:right">0</td><td style="text-align:right">0</td>
+            <td style="text-align:right">0</td><td style="text-align:right">1</td>
+            <td style="text-align:right"><strong>1</strong></td>
+          </tr>
+          <tr class="total-row">
+            <td>TOTAL</td>
+            <td style="text-align:right"><span class="badge badge-red">5</span></td>
+            <td style="text-align:right"><span class="badge badge-orange">9</span></td>
+            <td style="text-align:right"><span class="badge badge-amber">9</span></td>
+            <td style="text-align:right"><span class="badge badge-green">3</span></td>
+            <td style="text-align:right"><strong>26</strong></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="font-size:10px;color:#9ca3af;margin-top:6px;">PRD067 counted separately in On Hold; 25 unique tickets total.</div>
+    </div>
+
+    <!-- Stage progress bars -->
+    <div class="card">
+      <div class="card-title">Pipeline Stage Distribution (% of all tickets)</div>
+      <div style="margin-top:6px;">
+        <div class="prog-wrap"><span class="prog-label">010 – Req &amp; Design</span><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:8%;background:#9ca3af;"></div></div><span class="prog-count">2</span></div>
+        <div class="prog-wrap"><span class="prog-label">020 – Ready to Start</span><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:8%;background:#2563eb;"></div></div><span class="prog-count">2</span></div>
+        <div class="prog-wrap"><span class="prog-label">030 – In Development</span><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:4%;background:#2563eb;"></div></div><span class="prog-count">1</span></div>
+        <div class="prog-wrap"><span class="prog-label">040 – Unit Testing</span><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:12%;background:#d97706;"></div></div><span class="prog-count">3</span></div>
+        <div class="prog-wrap"><span class="prog-label">050 – UT Passed</span><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:4%;background:#d97706;"></div></div><span class="prog-count">1</span></div>
+        <div class="prog-wrap"><span class="prog-label">060 – UAT Sprint</span><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:4%;background:#ea580c;"></div></div><span class="prog-count">1</span></div>
+        <div class="prog-wrap"><span class="prog-label">070 – UAT Passed</span><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:4%;background:#ea580c;"></div></div><span class="prog-count">1</span></div>
+        <div class="prog-wrap"><span class="prog-label" style="color:#16a34a;font-weight:600;">110 – Released to Prod ✓</span><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:56%;background:#16a34a;"></div></div><span class="prog-count" style="color:#16a34a;font-weight:600;">14</span></div>
+        <div class="prog-wrap"><span class="prog-label">130 – On Hold</span><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:4%;background:#9ca3af;"></div></div><span class="prog-count">1</span></div>
+      </div>
+
+      <!-- Stacked bar chart for status × priority -->
+      <div style="margin-top:14px;">
+        <div style="font-size:11px;font-weight:600;color:#57606a;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Status × Priority — Visual</div>
+        <div id="chart-status" style="height:200px;"></div>
+      </div>
+    </div>
+
+  </div><!-- /row-2-3 -->
+
+  <!-- ─────────────────────────────────────────────── SECTION 2: DIMENSION ANALYSIS -->
+  <div class="section-label">Analysis by Dimension — cc_Issue Category · cc_Issue Nature · cc_Issue Size</div>
+  <div class="row row-3">
+
+    <div class="card">
+      <div class="card-title">Category × Priority</div>
+      <div id="chart-category" style="height:290px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Issue Nature Split</div>
+      <div id="chart-nature" style="height:290px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Ticket Size by Nature</div>
+      <div id="chart-size" style="height:290px;"></div>
+    </div>
+
+  </div>
+
+  <!-- ─────────────────────────────────────────────── SECTION 3: ACTIVE TICKETS + RELEASE TABLE -->
+  <div class="section-label">Active Pipeline Tickets</div>
+  <div class="row row-2">
+
+    <!-- Active ticket list -->
+    <div class="card">
+      <div class="card-title">Open Tickets — Not Yet Released (10 tickets)</div>
+      <div class="ticket-list">
+        <div class="ticket-row" style="border-left:3px solid #dc2626;">
+          <span class="ticket-id">PRD064</span>
+          <span class="ticket-title">Email notification not firing on workflow escalation</span>
+          <span><span class="badge badge-red">Critical</span></span>
+          <span class="ticket-stage">040 Unit Testing</span>
+        </div>
+        <div class="ticket-row" style="border-left:3px solid #dc2626;">
+          <span class="ticket-id">PRD065</span>
+          <span class="ticket-title">Plan vs actual variance rule incorrect for YTD</span>
+          <span><span class="badge badge-red">Critical</span></span>
+          <span class="ticket-stage">020 Ready to Start</span>
+        </div>
+        <div class="ticket-row" style="border-left:3px solid #f97316;">
+          <span class="ticket-id">ENH112</span>
+          <span class="ticket-title">Multi-step approval workflow for capex requests</span>
+          <span><span class="badge badge-orange">High</span></span>
+          <span class="ticket-stage">030 In Development</span>
+        </div>
+        <div class="ticket-row" style="border-left:3px solid #f97316;">
+          <span class="ticket-id">PRD066</span>
+          <span class="ticket-title">Copy-paste from Excel losing decimal precision</span>
+          <span><span class="badge badge-orange">High</span></span>
+          <span class="ticket-stage">050 UT Passed</span>
+        </div>
+        <div class="ticket-row" style="border-left:3px solid #f97316;">
+          <span class="ticket-id">PRD068</span>
+          <span class="ticket-title">Intercompany elimination not running at consolidated level</span>
+          <span><span class="badge badge-orange">High</span></span>
+          <span class="ticket-stage">070 UAT Passed</span>
+        </div>
+        <div class="ticket-row" style="border-left:3px solid #eab308;">
+          <span class="ticket-id">ENH106</span>
+          <span class="ticket-title">New dashboard: Workforce Cost Analysis</span>
+          <span><span class="badge badge-amber">Medium</span></span>
+          <span class="ticket-stage">040 Unit Testing</span>
+        </div>
+        <div class="ticket-row" style="border-left:3px solid #eab308;">
+          <span class="ticket-id">ENH114</span>
+          <span class="ticket-title">Conditional formatting on KPI threshold breaches</span>
+          <span><span class="badge badge-amber">Medium</span></span>
+          <span class="ticket-stage">020 Ready to Start</span>
+        </div>
+        <div class="ticket-row" style="border-left:3px solid #eab308;">
+          <span class="ticket-id">ENH126</span>
+          <span class="ticket-title">API integration with HR system for headcount sync</span>
+          <span><span class="badge badge-amber">Medium</span></span>
+          <span class="ticket-stage">010 Req &amp; Design</span>
+        </div>
+        <div class="ticket-row" style="border-left:3px solid #22c55e;">
+          <span class="ticket-id">ENH124</span>
+          <span class="ticket-title">Role-based view security for regional managers</span>
+          <span><span class="badge badge-green">Low</span></span>
+          <span class="ticket-stage">010 Req &amp; Design</span>
+        </div>
+        <div class="ticket-row" style="border-left:3px solid #9ca3af;">
+          <span class="ticket-id">PRD067</span>
+          <span class="ticket-title">Report drill-through slow on large entity consolidations</span>
+          <span><span class="badge badge-green">Low</span></span>
+          <span class="ticket-stage">130 On Hold</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Release waves + effort -->
+    <div class="card">
+      <div class="card-title">Release Wave Summary</div>
+      <table class="pipeline" style="margin-bottom:16px;">
+        <thead>
+          <tr>
+            <th>Release Wave</th>
+            <th style="text-align:right">PRD</th>
+            <th style="text-align:right">ENH</th>
+            <th style="text-align:right">Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Release 1 — Historical</td>
+            <td style="text-align:right">5</td><td style="text-align:right">0</td><td style="text-align:right">5</td>
+            <td><span class="badge badge-green">Released ✓</span></td>
+          </tr>
+          <tr>
+            <td>Release 2 — Historical</td>
+            <td style="text-align:right">2</td><td style="text-align:right">3</td><td style="text-align:right">5</td>
+            <td><span class="badge badge-green">Released ✓</span></td>
+          </tr>
+          <tr>
+            <td>Release 3 — Historical</td>
+            <td style="text-align:right">2</td><td style="text-align:right">2</td><td style="text-align:right">4</td>
+            <td><span class="badge badge-green">Released ✓</span></td>
+          </tr>
+          <tr>
+            <td>Release 5 — Active</td>
+            <td style="text-align:right">3</td><td style="text-align:right">2</td><td style="text-align:right">5</td>
+            <td><span class="badge badge-amber">In Progress</span></td>
+          </tr>
+          <tr>
+            <td>Release 6 — Backlog</td>
+            <td style="text-align:right">2</td><td style="text-align:right">3</td><td style="text-align:right">5</td>
+            <td><span class="badge badge-blue">Backlog</span></td>
+          </tr>
+          <tr class="total-row">
+            <td>TOTAL</td>
+            <td style="text-align:right">14</td><td style="text-align:right">10</td><td style="text-align:right">24</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="font-size:11px;font-weight:600;color:#57606a;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Build Effort by Category (Days)</div>
+      <div id="chart-effort" style="height:190px;"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;">
+        <div style="background:#f7f8fa;border-radius:6px;padding:10px;text-align:center;">
+          <div style="font-size:22px;font-weight:700;color:#2563eb;">41.5</div>
+          <div style="font-size:10px;color:#57606a;margin-top:2px;text-transform:uppercase;">Total Build Days</div>
+        </div>
+        <div style="background:#f7f8fa;border-radius:6px;padding:10px;text-align:center;">
+          <div style="font-size:22px;font-weight:700;color:#7c3aed;">1.7</div>
+          <div style="font-size:10px;color:#57606a;margin-top:2px;text-transform:uppercase;">Avg Days/Ticket</div>
+        </div>
+        <div style="background:#f7f8fa;border-radius:6px;padding:10px;text-align:center;">
+          <div style="font-size:22px;font-weight:700;color:#16a34a;">14</div>
+          <div style="font-size:10px;color:#57606a;margin-top:2px;text-transform:uppercase;">Days Released</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─────────────────────────────────────────────── SECTION 4: CHANGE CONTROL REGISTRY -->
+  <div class="section-label">Change Control Index — cc_Change Control Index Object Registry</div>
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">TM1 Object Registry — bobPlayground cc_ Solution Objects</div>
+    <table class="cc-table">
+      <thead>
+        <tr>
+          <th>Object Name</th>
+          <th>Type</th>
+          <th>Owner</th>
+          <th>Status</th>
+          <th>Version</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>cc_Issue Tracker</strong></td><td><span class="badge badge-blue">Cube</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>Core issue tracking — cc_Ticket × cc_Issue Measure</td></tr>
+        <tr><td><strong>cc_Issue Summary</strong></td><td><span class="badge badge-blue">Cube</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>6-dim summary: Status × Priority × Category × Size × Nature × Measure</td></tr>
+        <tr><td><strong>cc_Change Control Index</strong></td><td><span class="badge badge-blue">Cube</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>Object registry — cc_CC Object × cc_CC Measure</td></tr>
+        <tr><td><strong>cc_Ticket</strong></td><td><span class="badge badge-gray">Dimension</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>75 members: PRD001–PRD075, ENH001–ENH130, UAT001–UAT005 + consolidations</td></tr>
+        <tr><td><strong>cc_Issue Measure</strong></td><td><span class="badge badge-gray">Dimension</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.1</td><td>27 fields — 23 S-type (string), 4 N-type (numeric)</td></tr>
+        <tr><td><strong>cc_Delivery Status</strong></td><td><span class="badge badge-gray">Dimension</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>11 open stages 010–110, 120 Closed, 130 On Hold + consolidations</td></tr>
+        <tr><td><strong>cc_Priority</strong></td><td><span class="badge badge-gray">Dimension</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>Critical / High / Medium / Low + All Priorities</td></tr>
+        <tr><td><strong>cc_Issue Category</strong></td><td><span class="badge badge-gray">Dimension</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>13 categories + Other + All Categories</td></tr>
+        <tr><td><strong>cc_Issue Size</strong></td><td><span class="badge badge-gray">Dimension</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>S / M / L / XL + All Sizes</td></tr>
+        <tr><td><strong>cc_Issue Nature</strong></td><td><span class="badge badge-gray">Dimension</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>Production Issue / Enhancement / All Natures</td></tr>
+        <tr><td><strong>cc_Summary Measure</strong></td><td><span class="badge badge-gray">Dimension</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>Single leaf: Ticket Count</td></tr>
+        <tr><td><strong>cc_CC Object</strong></td><td><span class="badge badge-gray">Dimension</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>~90 TM1 objects grouped by type</td></tr>
+        <tr><td><strong>cc_CC Measure</strong></td><td><span class="badge badge-gray">Dimension</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>16 change control fields</td></tr>
+        <tr><td><strong>cc_Setup_Ticket_Dimension</strong></td><td><span class="badge badge-purple">TI Process</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>Creates/rebuilds cc_Ticket — 75 members with consolidations</td></tr>
+        <tr><td><strong>cc_Setup_IssueMeasure_Dimension</strong></td><td><span class="badge badge-purple">TI Process</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.1</td><td>Creates cc_Issue Measure with correct S/N element types</td></tr>
+        <tr><td><strong>cc_Setup_Summary_Dimensions</strong></td><td><span class="badge badge-purple">TI Process</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>Creates all 5 cc_Issue Summary dimensions</td></tr>
+        <tr><td><strong>cc_Load_IssueSampleData</strong></td><td><span class="badge badge-purple">TI Process</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.1</td><td>Loads 25 sample tickets using CellPutS/CellPutN</td></tr>
+        <tr><td><strong>cc_Load_ChangeControlSampleData</strong></td><td><span class="badge badge-purple">TI Process</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>Loads ~18 CC object records</td></tr>
+        <tr><td><strong>cc_Refresh_IssueSummary</strong></td><td><span class="badge badge-purple">TI Process</span></td><td>TM1 Admin</td><td><span class="badge badge-amber">In Review</span></td><td>1.2</td><td>CellGetS walk of cc_Issue Tracker → CellIncrementN to cc_Issue Summary</td></tr>
+        <tr><td><strong>cc_Rebuild_IssueTracker</strong></td><td><span class="badge badge-purple">TI Process</span></td><td>TM1 Admin</td><td><span class="badge badge-green">Active</span></td><td>1.0</td><td>Full destroy-recreate of cc_Issue Tracker with correct element types</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- /page -->
+
+<!-- ─────────────────────────────────────────────── CHARTS -->
+<script>
+(function(){
+
+  /* Status × Priority horizontal stacked bar */
+  echarts.init(document.getElementById('chart-status')).setOption({
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    legend:{bottom:0,textStyle:{fontSize:9}},
+    grid:{top:5,left:90,right:20,bottom:35},
+    yAxis:{type:'category',axisLabel:{fontSize:9},
+      data:['130 On Hold','110 Released','070 UAT Pass','060 UAT Sprint','050 UT Pass','040 Unit Test','030 Dev','020 Ready','010 Req']},
+    xAxis:{type:'value',nameTextStyle:{fontSize:9}},
+    series:[
+      {name:'Critical',type:'bar',stack:'s',data:[0,3,0,0,0,1,0,1,0],itemStyle:{color:'#dc2626'},barMaxWidth:14},
+      {name:'High',    type:'bar',stack:'s',data:[0,5,1,0,1,1,1,0,0],itemStyle:{color:'#f97316'},barMaxWidth:14},
+      {name:'Medium',  type:'bar',stack:'s',data:[0,5,0,1,0,1,0,1,1],itemStyle:{color:'#eab308'},barMaxWidth:14},
+      {name:'Low',     type:'bar',stack:'s',data:[1,1,0,0,0,0,0,0,1],itemStyle:{color:'#22c55e'},barMaxWidth:14}
+    ]
+  });
+
+  /* Category × Priority stacked bar */
+  echarts.init(document.getElementById('chart-category')).setOption({
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    legend:{bottom:0,textStyle:{fontSize:9}},
+    grid:{top:8,left:42,right:10,bottom:62},
+    xAxis:{type:'category',axisLabel:{fontSize:9,rotate:35},
+      data:['Workflow','Rpt UX','Data UX','Int. Data','Biz Rules','Cost Meta','Compliance','Perf.','Security','Sys Int.']},
+    yAxis:{type:'value',nameTextStyle:{fontSize:9}},
+    series:[
+      {name:'Critical',type:'bar',stack:'c',data:[2,0,0,1,1,0,1,0,0,0],itemStyle:{color:'#dc2626'}},
+      {name:'High',    type:'bar',stack:'c',data:[2,2,1,2,0,1,0,0,0,0],itemStyle:{color:'#f97316'}},
+      {name:'Medium',  type:'bar',stack:'c',data:[1,2,1,0,1,1,0,1,1,1],itemStyle:{color:'#eab308'}},
+      {name:'Low',     type:'bar',stack:'c',data:[0,0,1,0,0,0,0,1,0,0],itemStyle:{color:'#22c55e'}}
+    ]
+  });
+
+  /* Issue Nature donut */
+  echarts.init(document.getElementById('chart-nature')).setOption({
+    tooltip:{trigger:'item'},
+    legend:{bottom:0,textStyle:{fontSize:10}},
+    series:[{
+      type:'pie',radius:['38%','68%'],center:['50%','44%'],
+      label:{show:true,formatter:'{b}\n{d}%',fontSize:10},
+      data:[
+        {value:14,name:'Production Issue',itemStyle:{color:'#f97316'}},
+        {value:11,name:'Enhancement',     itemStyle:{color:'#3b82f6'}}
+      ]
+    }]
+  });
+
+  /* Size × Nature grouped bar */
+  echarts.init(document.getElementById('chart-size')).setOption({
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    legend:{bottom:0,textStyle:{fontSize:10}},
+    grid:{top:8,left:38,right:10,bottom:45},
+    xAxis:{type:'category',data:['S','M','L','XL'],axisLabel:{fontSize:11}},
+    yAxis:{type:'value',nameTextStyle:{fontSize:9}},
+    series:[
+      {name:'Production Issue',type:'bar',data:[4,6,3,1],itemStyle:{color:'#f97316'}},
+      {name:'Enhancement',     type:'bar',data:[2,4,3,2],itemStyle:{color:'#3b82f6'}}
+    ]
+  });
+
+  /* Build effort bar */
+  echarts.init(document.getElementById('chart-effort')).setOption({
+    tooltip:{trigger:'axis'},
+    grid:{top:5,left:38,right:10,bottom:50},
+    xAxis:{type:'category',axisLabel:{fontSize:9,rotate:30},
+      data:['Workflow','Rpt UX','Data UX','Int. Data','Biz Rules','Cost Meta','Compl.','Perf.','Security','Sys Int.']},
+    yAxis:{type:'value',nameTextStyle:{fontSize:9}},
+    series:[{
+      type:'bar',
+      data:[10,6.5,2.5,4.5,9,4,4.5,2,2,3],
+      itemStyle:{color:'#3b82d4'},
+      label:{show:true,position:'top',fontSize:9}
+    }]
+  });
+
+})();
+</script>
+
+<div class="footer" style="max-width:1300px;margin:0 auto 24px;padding:14px 24px 0;">
+  cc_ Change Control &amp; Issue Tracker &nbsp;·&nbsp; bobPlayground Planning Analytics Server &nbsp;·&nbsp;
+  Cubes: cc_Issue Tracker · cc_Issue Summary · cc_Change Control Index &nbsp;·&nbsp; Made with IBM Bob
+</div>
+
+</body>
+</html>

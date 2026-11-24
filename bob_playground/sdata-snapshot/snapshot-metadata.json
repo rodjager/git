@@ -1,8 +1,0 @@
-{
-  "server": "sdata",
-  "snapshot_timestamp": "2026-11-09T22:19:27Z",
-  "snapshot_description": "Initial baseline snapshot for change control",
-  "cubes_count": 8,
-  "processes_count": 4,
-  "tool": "IBM Bob / MCP TM1 API"
-}
