@@ -1,0 +1,530 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TM1 Messaging Cube — Requirements Specification</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #1f2328;
+    background: #ffffff;
+    padding: 32px 16px 48px;
+  }
+  .page { max-width: 760px; margin: 0 auto; }
+
+  /* Header */
+  .doc-header { border-bottom: 2px solid #e5e7eb; padding-bottom: 20px; margin-bottom: 28px; }
+  .doc-header h1 { font-size: 22px; font-weight: 700; color: #1f2328; }
+  .doc-header .subtitle { font-size: 13px; color: #57606a; margin-top: 4px; }
+  .meta-row { display: flex; gap: 24px; margin-top: 12px; flex-wrap: wrap; }
+  .meta-item { font-size: 12px; color: #57606a; }
+  .meta-item strong { color: #1f2328; }
+
+  /* Section headings */
+  h2 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1f2328;
+    margin: 28px 0 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #3b82d4;
+    margin: 18px 0 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* Requirement blocks */
+  .req-block { margin-bottom: 10px; }
+  .req-block p { margin: 0; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 10px 0 18px;
+  }
+  th {
+    background: #f7f8fa;
+    font-weight: 700;
+    text-align: left;
+    padding: 7px 10px;
+    border: 1px solid #e5e7eb;
+    color: #1f2328;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  td {
+    padding: 7px 10px;
+    border: 1px solid #e5e7eb;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f7f8fa; }
+
+  /* Tags */
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .tag-must  { background: #fee2e2; color: #991b1b; }
+  .tag-should { background: #fef3c7; color: #92400e; }
+  .tag-may   { background: #d1fae5; color: #065f46; }
+
+  /* Code / dimension names */
+  code {
+    font-family: "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
+    font-size: 12px;
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 3px;
+    padding: 1px 5px;
+    color: #7c5cd8;
+  }
+
+  /* Info box */
+  .info-box {
+    background: #f7f8fa;
+    border-left: 3px solid #3b82d4;
+    padding: 10px 14px;
+    margin: 10px 0 18px;
+    font-size: 13px;
+    color: #1f2328;
+  }
+  .warn-box {
+    background: #fffbeb;
+    border-left: 3px solid #f59e0b;
+    padding: 10px 14px;
+    margin: 10px 0 18px;
+    font-size: 13px;
+    color: #1f2328;
+  }
+
+  ul { margin: 6px 0 10px 20px; }
+  li { margin-bottom: 3px; }
+
+  .section { margin-bottom: 6px; }
+
+  /* Process table */
+  .proc-name { font-weight: 600; color: #1f2328; }
+
+  /* TOC */
+  .toc { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 4px; padding: 14px 18px; margin-bottom: 28px; }
+  .toc-title { font-weight: 700; font-size: 13px; margin-bottom: 8px; color: #57606a; text-transform: uppercase; letter-spacing: 0.04em; }
+  .toc ol { margin: 0 0 0 16px; }
+  .toc li { font-size: 13px; margin-bottom: 2px; color: #3b82d4; }
+
+  /* Footer */
+  .doc-footer {
+    margin-top: 40px;
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+    text-align: center;
+    font-size: 12px;
+    color: #57606a;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  
+  <div class="doc-header">
+    <h1>TM1 Messaging Cube — Requirements Specification</h1>
+    <div class="subtitle">Planning Analytics / TM1 · In-Cube User Messaging System</div>
+    <div class="meta-row">
+      <div class="meta-item"><strong>Version:</strong> 1.0</div>
+      <div class="meta-item"><strong>Status:</strong> Draft</div>
+      <div class="meta-item"><strong>Scope:</strong> Generic — applicable to any TM1 / Planning Analytics server</div>
+    </div>
+  </div>
+
+  
+  <div class="toc">
+    <div class="toc-title">Contents</div>
+    <ol>
+      <li>Purpose &amp; Scope</li>
+      <li>Glossary</li>
+      <li>Cube &amp; Dimension Design</li>
+      <li>Dimension Specifications</li>
+      <li>Message Targeting Rules</li>
+      <li>Message Lifetime Rules</li>
+      <li>History &amp; Archival</li>
+      <li>TurboIntegrator Process Specifications</li>
+      <li>Security Requirements</li>
+      <li>Performance &amp; Scalability</li>
+      <li>Operational Considerations</li>
+    </ol>
+  </div>
+
+  
+  <h2>1. Purpose &amp; Scope</h2>
+  <div class="info-box">
+    This document defines the requirements for a native TM1 messaging system implemented entirely within a Planning Analytics server using cubes, dimensions, and TurboIntegrator (TI) processes. No external middleware or database is required. The system must run on any standard TM1 / Planning Analytics server without modification to the core server configuration.
+  </div>
+  <p>The system must support:</p>
+  <ul>
+    <li>Sending a message to a <strong>specific individual user</strong></li>
+    <li>Sending a message to <strong>all users</strong> simultaneously (broadcast)</li>
+    <li>Sending a message to <strong>all members of a named security group</strong></li>
+    <li><strong>Permanent messages</strong> that remain until explicitly deleted</li>
+    <li><strong>Time-bounded messages</strong> with an expiry window from 30 seconds to 1 month or longer</li>
+    <li>A full <strong>message history</strong> that is never automatically purged (admin-controlled only)</li>
+  </ul>
+
+  
+  <h2>2. Glossary</h2>
+  <table>
+    <thead><tr><th>Term</th><th>Definition</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Active Message</strong></td><td>A message whose status is <em>Active</em> and whose expiry timestamp (if set) has not passed.</td></tr>
+      <tr><td><strong>Broadcast</strong></td><td>A message addressed to the reserved recipient <code>_ALL_USERS_</code>, visible to every user who queries the inbox.</td></tr>
+      <tr><td><strong>Group Message</strong></td><td>A message addressed to a TM1 security group name; visible to any user who is a member of that group.</td></tr>
+      <tr><td><strong>Direct Message</strong></td><td>A message addressed to a single named TM1 user.</td></tr>
+      <tr><td><strong>Expiry</strong></td><td>The UTC timestamp at which a time-bounded message transitions from <em>Active</em> to <em>Expired</em>.</td></tr>
+      <tr><td><strong>Message ID</strong></td><td>A unique string key (e.g. <code>YYYYMMDDHHMMSS_&lt;random4&gt;</code>) that identifies one message record across all cubes.</td></tr>
+      <tr><td><strong>Permanent Message</strong></td><td>A message with no expiry timestamp; remains <em>Active</em> until an admin explicitly deletes or expires it.</td></tr>
+      <tr><td><strong>Read Receipt</strong></td><td>A flag stored per user per message indicating the user has acknowledged the message.</td></tr>
+    </tbody>
+  </table>
+
+  
+  <h2>3. Cube &amp; Dimension Design</h2>
+  <p>Three cubes are required. All cube names are prefixed with <code>MSG_</code> to namespace them clearly.</p>
+
+  <table>
+    <thead><tr><th>Cube</th><th>Purpose</th><th>Dimensions (in order)</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>MSG_Messages</code></td>
+        <td>Master message store — one row per Message ID containing all metadata and content.</td>
+        <td><code>MSG_MessageID</code>, <code>MSG_MessageAttributes</code></td>
+      </tr>
+      <tr>
+        <td><code>MSG_Inbox</code></td>
+        <td>Per-recipient active/expiry view — drives what each user sees. Supports targeting by user, group, or broadcast.</td>
+        <td><code>MSG_Recipient</code>, <code>MSG_MessageID</code>, <code>MSG_InboxAttributes</code></td>
+      </tr>
+      <tr>
+        <td><code>MSG_History</code></td>
+        <td>Immutable append-only archive of every message ever sent. Never auto-purged.</td>
+        <td><code>MSG_MessageID</code>, <code>MSG_HistoryAttributes</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="info-box">
+    <strong>Design principle:</strong> <code>MSG_Messages</code> is the operational store. <code>MSG_Inbox</code> is the per-recipient delivery surface. <code>MSG_History</code> is the audit log. All three share the <code>MSG_MessageID</code> dimension as the common key.
+  </div>
+
+  
+  <h2>4. Dimension Specifications</h2>
+
+  <h3>4.1 MSG_MessageID</h3>
+  <p>One leaf element per message. No consolidations are required. Elements are added dynamically by TI processes when a message is created.</p>
+  <ul>
+    <li>Format: <code>YYYYMMDD_HHMMSS_RRRR</code> (UTC date, time, 4-char random suffix)</li>
+    <li>Maximum recommended active element count: 50,000. Archive and purge older elements periodically via admin process.</li>
+  </ul>
+
+  <h3>4.2 MSG_MessageAttributes (string attributes on MSG_Messages)</h3>
+  <table>
+    <thead><tr><th>Member</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>Subject</code></td><td>String</td><td>Short one-line subject / title of the message (max 255 chars).</td></tr>
+      <tr><td><code>Body</code></td><td>String</td><td>Full message text (max 8,000 chars; TM1 string cell limit).</td></tr>
+      <tr><td><code>SenderUser</code></td><td>String</td><td>TM1 username of the sender.</td></tr>
+      <tr><td><code>RecipientType</code></td><td>String</td><td><code>USER</code>, <code>GROUP</code>, or <code>BROADCAST</code>.</td></tr>
+      <tr><td><code>RecipientValue</code></td><td>String</td><td>Username, group name, or empty (for broadcast).</td></tr>
+      <tr><td><code>Priority</code></td><td>String</td><td><code>LOW</code>, <code>NORMAL</code>, <code>HIGH</code>, <code>URGENT</code>.</td></tr>
+      <tr><td><code>MessageType</code></td><td>String</td><td><code>PERMANENT</code> or <code>TIMED</code>.</td></tr>
+      <tr><td><code>CreatedAt</code></td><td>String</td><td>UTC timestamp: <code>YYYY-MM-DD HH:MM:SS</code>.</td></tr>
+      <tr><td><code>ExpiresAt</code></td><td>String</td><td>UTC timestamp or empty string for permanent messages.</td></tr>
+      <tr><td><code>ExpirySeconds</code></td><td>Numeric</td><td>Convenience store of the requested duration in seconds (0 = permanent).</td></tr>
+      <tr><td><code>Status</code></td><td>String</td><td><code>ACTIVE</code>, <code>EXPIRED</code>, <code>DELETED</code>.</td></tr>
+      <tr><td><code>DeletedAt</code></td><td>String</td><td>UTC timestamp set when an admin hard-deletes; otherwise empty.</td></tr>
+      <tr><td><code>DeletedBy</code></td><td>String</td><td>Username of the admin who deleted the message; otherwise empty.</td></tr>
+      <tr><td><code>Category</code></td><td>String</td><td>Optional free-text tag for filtering (e.g. <code>Maintenance</code>, <code>Budget</code>).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.3 MSG_Recipient</h3>
+  <p>Contains three tiers of leaf elements. <strong>No element is ever deleted</strong>; the dimension grows over time as new users and groups are added.</p>
+  <table>
+    <thead><tr><th>Element</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>_ALL_USERS_</code></td><td>Reserved broadcast recipient. Every user's inbox query must include this row.</td></tr>
+      <tr><td><code>GROUP:&lt;groupname&gt;</code></td><td>One element per TM1 security group, prefixed with <code>GROUP:</code>.</td></tr>
+      <tr><td><code>&lt;username&gt;</code></td><td>One element per TM1 user (exact username as in <code>}ElementAttributes_}Groups</code>).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.4 MSG_InboxAttributes</h3>
+  <table>
+    <thead><tr><th>Member</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>IsActive</code></td><td>Numeric</td><td>1 = message is active for this recipient, 0 = expired/deleted.</td></tr>
+      <tr><td><code>ReadFlag</code></td><td>Numeric</td><td>0 = unread, 1 = read. Written by the user acknowledgement process.</td></tr>
+      <tr><td><code>ReadAt</code></td><td>String</td><td>UTC timestamp when the user marked the message as read; empty if unread.</td></tr>
+      <tr><td><code>DeliveredAt</code></td><td>String</td><td>UTC timestamp when the inbox record was written.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.5 MSG_HistoryAttributes</h3>
+  <table>
+    <thead><tr><th>Member</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>Subject</code></td><td>String</td><td>Snapshot of subject at send time.</td></tr>
+      <tr><td><code>Body</code></td><td>String</td><td>Snapshot of body at send time.</td></tr>
+      <tr><td><code>SenderUser</code></td><td>String</td><td>Username of original sender.</td></tr>
+      <tr><td><code>RecipientType</code></td><td>String</td><td><code>USER</code>, <code>GROUP</code>, or <code>BROADCAST</code>.</td></tr>
+      <tr><td><code>RecipientValue</code></td><td>String</td><td>Recipient identifier at send time.</td></tr>
+      <tr><td><code>MessageType</code></td><td>String</td><td><code>PERMANENT</code> or <code>TIMED</code>.</td></tr>
+      <tr><td><code>CreatedAt</code></td><td>String</td><td>UTC creation timestamp.</td></tr>
+      <tr><td><code>ExpiresAt</code></td><td>String</td><td>Expiry timestamp or empty.</td></tr>
+      <tr><td><code>FinalStatus</code></td><td>String</td><td>Last recorded status: <code>ACTIVE</code>, <code>EXPIRED</code>, or <code>DELETED</code>.</td></tr>
+      <tr><td><code>ArchivedAt</code></td><td>String</td><td>UTC timestamp when the history record was written.</td></tr>
+      <tr><td><code>Priority</code></td><td>String</td><td>Priority level at send time.</td></tr>
+      <tr><td><code>Category</code></td><td>String</td><td>Category tag at send time.</td></tr>
+    </tbody>
+  </table>
+
+  
+  <h2>5. Message Targeting Rules</h2>
+
+  <h3>5.1 Direct User Message</h3>
+  <ul>
+    <li><span class="tag tag-must">MUST</span> Set <code>RecipientType = USER</code> and <code>RecipientValue = &lt;username&gt;</code>.</li>
+    <li><span class="tag tag-must">MUST</span> Write exactly one <code>MSG_Inbox</code> row for the named user.</li>
+    <li><span class="tag tag-must">MUST</span> Validate that the username exists in the <code>}Clients</code> control dimension before writing.</li>
+    <li><span class="tag tag-should">SHOULD</span> Return an error code if the user does not exist rather than silently dropping the message.</li>
+  </ul>
+
+  <h3>5.2 Group Message</h3>
+  <ul>
+    <li><span class="tag tag-must">MUST</span> Set <code>RecipientType = GROUP</code> and <code>RecipientValue = &lt;groupname&gt;</code>.</li>
+    <li><span class="tag tag-must">MUST</span> Write one <code>MSG_Inbox</code> row for <code>GROUP:&lt;groupname&gt;</code> in <code>MSG_Recipient</code>.</li>
+    <li><span class="tag tag-must">MUST</span> At inbox query time, the calling application resolves group membership by iterating <code>}ClientGroups</code> to determine which groups the current user belongs to and includes matching <code>GROUP:*</code> rows.</li>
+    <li><span class="tag tag-must">MUST</span> Validate that the group exists in <code>}Groups</code> before writing.</li>
+  </ul>
+
+  <h3>5.3 Broadcast Message</h3>
+  <ul>
+    <li><span class="tag tag-must">MUST</span> Set <code>RecipientType = BROADCAST</code> and leave <code>RecipientValue</code> empty.</li>
+    <li><span class="tag tag-must">MUST</span> Write exactly one <code>MSG_Inbox</code> row for <code>_ALL_USERS_</code>.</li>
+    <li><span class="tag tag-must">MUST</span> Every user's inbox query MUST include the <code>_ALL_USERS_</code> recipient row unconditionally.</li>
+    <li><span class="tag tag-may">MAY</span> An admin may optionally address a broadcast to a specific server by using a future <code>ServerID</code> attribute if multi-server deployments require it.</li>
+  </ul>
+
+  
+  <h2>6. Message Lifetime Rules</h2>
+
+  <h3>6.1 Permanent Messages</h3>
+  <ul>
+    <li><span class="tag tag-must">MUST</span> Set <code>MessageType = PERMANENT</code> and leave <code>ExpiresAt</code> empty; <code>ExpirySeconds = 0</code>.</li>
+    <li><span class="tag tag-must">MUST</span> Remain with <code>Status = ACTIVE</code> indefinitely until an admin explicitly sets <code>Status = DELETED</code> via the deletion process.</li>
+    <li><span class="tag tag-must">MUST</span> Never be removed by the expiry sweep process.</li>
+  </ul>
+
+  <h3>6.2 Time-Based Messages</h3>
+  <ul>
+    <li><span class="tag tag-must">MUST</span> Set <code>MessageType = TIMED</code>.</li>
+    <li><span class="tag tag-must">MUST</span> Accept a duration in seconds. Minimum enforced value: <strong>30 seconds</strong>. No hard maximum (values of 1 month ≈ 2,592,000 s and beyond must be accepted).</li>
+    <li><span class="tag tag-must">MUST</span> Compute and store <code>ExpiresAt</code> as <code>CreatedAt + ExpirySeconds</code> (UTC).</li>
+    <li><span class="tag tag-must">MUST</span> A scheduled TI sweep process evaluates active timed messages and sets <code>Status = EXPIRED</code> and <code>IsActive = 0</code> when <code>NOW() &gt;= ExpiresAt</code>.</li>
+    <li><span class="tag tag-should">SHOULD</span> The sweep process run at least every 30 seconds to honour the minimum expiry window. This is typically achieved by scheduling it via the TM1 scheduler or a Chore with a short interval.</li>
+    <li><span class="tag tag-must">MUST</span> An expired message remains in <code>MSG_Messages</code> with <code>Status = EXPIRED</code>; it is not deleted from the cube.</li>
+  </ul>
+
+  <div class="warn-box">
+    <strong>TM1 scheduling constraint:</strong> Native TM1 Chores have a minimum granularity of 1 minute. To achieve sub-minute expiry detection (e.g. 30-second messages), the sweep TI process must be triggered externally (REST API call, PAX action button, or an external scheduler). Alternatively, the system may document that the effective minimum expiry resolution is 1 minute when relying solely on Chores.
+  </div>
+
+  <h3>6.3 Expiry Duration Reference</h3>
+  <table>
+    <thead><tr><th>Label</th><th>Seconds</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>30 seconds (minimum)</td><td>30</td><td>Requires external trigger for reliable expiry</td></tr>
+      <tr><td>1 minute</td><td>60</td><td></td></tr>
+      <tr><td>1 hour</td><td>3,600</td><td></td></tr>
+      <tr><td>1 day</td><td>86,400</td><td></td></tr>
+      <tr><td>1 week</td><td>604,800</td><td></td></tr>
+      <tr><td>1 month (≈30 days)</td><td>2,592,000</td><td></td></tr>
+      <tr><td>Permanent</td><td>0</td><td>No expiry; <code>MessageType = PERMANENT</code></td></tr>
+    </tbody>
+  </table>
+
+  
+  <h2>7. History &amp; Archival</h2>
+  <ul>
+    <li><span class="tag tag-must">MUST</span> Every message written to <code>MSG_Messages</code> must simultaneously write an identical snapshot record to <code>MSG_History</code>.</li>
+    <li><span class="tag tag-must">MUST</span> <code>MSG_History</code> records are <strong>never modified after creation</strong>. The expiry sweep process and deletion process only update <code>MSG_Messages</code> and <code>MSG_Inbox</code>.</li>
+    <li><span class="tag tag-must">MUST</span> When a message is expired or deleted, the sweep/deletion process writes a final <code>FinalStatus</code> to the corresponding <code>MSG_History</code> record.</li>
+    <li><span class="tag tag-should">SHOULD</span> An admin-only TI process be provided to export <code>MSG_History</code> to a flat file (CSV) for off-system retention and to optionally purge elements older than a configurable age from the <code>MSG_MessageID</code> dimension.</li>
+    <li><span class="tag tag-must">MUST</span> The history export process must record: Message ID, Subject, Sender, Recipient Type, Recipient Value, Created At, Expired/Deleted At, Final Status.</li>
+    <li><span class="tag tag-may">MAY</span> A <code>MSG_History</code> view be made available in a Planning Analytics Workspace book filtered by date range, sender, or recipient for auditing purposes.</li>
+  </ul>
+
+  
+  <h2>8. TurboIntegrator Process Specifications</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28%">Process Name</th>
+        <th style="width:42%">Responsibility</th>
+        <th style="width:30%">Key Parameters</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code class="proc-name">MSG.Setup</code></td>
+        <td>Creates all three cubes and all five dimensions if they do not already exist. Idempotent — safe to re-run.</td>
+        <td><em>None</em></td>
+      </tr>
+      <tr>
+        <td><code class="proc-name">MSG.Send</code></td>
+        <td>Sends a new message. Adds a new element to <code>MSG_MessageID</code>, writes to <code>MSG_Messages</code>, <code>MSG_Inbox</code>, and <code>MSG_History</code>.</td>
+        <td><code>pSubject</code>, <code>pBody</code>, <code>pRecipientType</code>, <code>pRecipientValue</code>, <code>pPriority</code>, <code>pExpirySeconds</code>, <code>pCategory</code></td>
+      </tr>
+      <tr>
+        <td><code class="proc-name">MSG.GetInbox</code></td>
+        <td>Returns active messages for a given user. Considers direct, group, and broadcast rows. Writes results to a temporary output dimension or view for the calling application to consume.</td>
+        <td><code>pUsername</code>, <code>pIncludeRead</code> (Y/N)</td>
+      </tr>
+      <tr>
+        <td><code class="proc-name">MSG.MarkRead</code></td>
+        <td>Sets <code>ReadFlag = 1</code> and <code>ReadAt</code> for a specific user and message ID.</td>
+        <td><code>pUsername</code>, <code>pMessageID</code></td>
+      </tr>
+      <tr>
+        <td><code class="proc-name">MSG.ExpirySweep</code></td>
+        <td>Iterates all <code>ACTIVE</code> timed messages in <code>MSG_Messages</code>. Sets <code>Status = EXPIRED</code>, <code>IsActive = 0</code> in <code>MSG_Inbox</code>, and updates <code>FinalStatus</code> in <code>MSG_History</code> for any whose <code>ExpiresAt</code> has passed.</td>
+        <td><em>None</em> (scheduled via Chore or external caller)</td>
+      </tr>
+      <tr>
+        <td><code class="proc-name">MSG.Delete</code></td>
+        <td>Admin-initiated hard delete. Sets <code>Status = DELETED</code>, <code>DeletedAt</code>, <code>DeletedBy</code> in <code>MSG_Messages</code>; sets <code>IsActive = 0</code> in <code>MSG_Inbox</code>; updates <code>FinalStatus = DELETED</code> in <code>MSG_History</code>.</td>
+        <td><code>pMessageID</code>, <code>pAdminUser</code></td>
+      </tr>
+      <tr>
+        <td><code class="proc-name">MSG.BulkDelete</code></td>
+        <td>Admin-initiated deletion of all messages matching a filter (e.g. by status, sender, or age). Calls <code>MSG.Delete</code> in a loop.</td>
+        <td><code>pStatusFilter</code>, <code>pOlderThanDays</code>, <code>pAdminUser</code></td>
+      </tr>
+      <tr>
+        <td><code class="proc-name">MSG.ExportHistory</code></td>
+        <td>Exports all or filtered <code>MSG_History</code> records to a CSV file on the server file system.</td>
+        <td><code>pOutputPath</code>, <code>pFromDate</code>, <code>pToDate</code></td>
+      </tr>
+      <tr>
+        <td><code class="proc-name">MSG.PurgeOldElements</code></td>
+        <td>Admin-only. Removes elements from <code>MSG_MessageID</code> whose <code>FinalStatus</code> is not <code>ACTIVE</code> and whose <code>ArchivedAt</code> is older than a configurable number of days. Run after <code>MSG.ExportHistory</code>.</td>
+        <td><code>pRetentionDays</code>, <code>pAdminUser</code></td>
+      </tr>
+      <tr>
+        <td><code class="proc-name">MSG.SyncRecipients</code></td>
+        <td>Synchronises <code>MSG_Recipient</code> dimension with current TM1 users (<code>}Clients</code>) and groups (<code>}Groups</code>). Adds missing elements; does not remove any (preserves history integrity).</td>
+        <td><em>None</em> (run after user/group changes)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  
+  <h2>9. Security Requirements</h2>
+  <table>
+    <thead><tr><th>Requirement</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Only users with the <code>ADMIN</code> or a designated <code>MSG_ADMIN</code> group may execute <code>MSG.Delete</code>, <code>MSG.BulkDelete</code>, <code>MSG.PurgeOldElements</code>, and <code>MSG.ExportHistory</code>.</td>
+        <td><span class="tag tag-must">MUST</span></td>
+      </tr>
+      <tr>
+        <td>All users may execute <code>MSG.Send</code> (subject to application-layer controls on who is permitted to send broadcasts vs. targeted messages).</td>
+        <td><span class="tag tag-must">MUST</span></td>
+      </tr>
+      <tr>
+        <td><code>MSG.MarkRead</code> may only be called by the authenticated user for their own <code>pUsername</code>. The process must validate <code>pUsername == TM1User()</code>.</td>
+        <td><span class="tag tag-must">MUST</span></td>
+      </tr>
+      <tr>
+        <td><code>MSG_Messages</code> and <code>MSG_Inbox</code> cubes must have cell-level security enabled so that individual users can only read their own inbox rows; broadcast and group rows are read-only for all.</td>
+        <td><span class="tag tag-should">SHOULD</span></td>
+      </tr>
+      <tr>
+        <td><code>MSG_History</code> must be read-only for all non-admin users.</td>
+        <td><span class="tag tag-must">MUST</span></td>
+      </tr>
+      <tr>
+        <td>The <code>MSG.Send</code> process must validate the <code>pRecipientType</code> argument and reject values outside <code>USER | GROUP | BROADCAST</code>.</td>
+        <td><span class="tag tag-must">MUST</span></td>
+      </tr>
+      <tr>
+        <td>An application-level permission flag (<code>MSG_CAN_BROADCAST</code>) may be stored as a TM1 group membership to control which users are allowed to send broadcasts.</td>
+        <td><span class="tag tag-may">MAY</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  
+  <h2>10. Performance &amp; Scalability</h2>
+  <ul>
+    <li><span class="tag tag-must">MUST</span> The <code>MSG_MessageID</code> dimension must remain sparse. The expiry sweep and purge processes are essential to dimension management.</li>
+    <li><span class="tag tag-must">MUST</span> <code>MSG_Inbox</code> is intentionally sparse — only rows with active deliveries are written. Queries must not iterate all dimension members; use MDX or targeted TI loops.</li>
+    <li><span class="tag tag-should">SHOULD</span> <code>MSG.GetInbox</code> return results within 2 seconds for a user with up to 500 active messages across all recipient types.</li>
+    <li><span class="tag tag-should">SHOULD</span> <code>MSG.ExpirySweep</code> complete within 10 seconds for up to 10,000 active timed messages.</li>
+    <li><span class="tag tag-must">MUST</span> All TI processes use <code>CellGetS</code> / <code>CellPutS</code> / <code>CellPutN</code> (direct cell access) rather than bulk data loads where real-time responsiveness is required.</li>
+    <li><span class="tag tag-may">MAY</span> The <code>MSG.ExpirySweep</code> process use a subset of only <code>TIMED</code> + <code>ACTIVE</code> message IDs (maintained as a named TM1 subset) to avoid scanning the full <code>MSG_MessageID</code> dimension on every sweep.</li>
+  </ul>
+
+  
+  <h2>11. Operational Considerations</h2>
+
+  <h3>11.1 Installation &amp; Initialisation</h3>
+  <ul>
+    <li>Run <code>MSG.Setup</code> once on a new server to create all artefacts.</li>
+    <li>Run <code>MSG.SyncRecipients</code> immediately after setup and whenever users or groups are added or removed.</li>
+    <li>Schedule <code>MSG.ExpirySweep</code> as a Chore (minimum 1-minute interval) or trigger via external REST API call for sub-minute resolution.</li>
+  </ul>
+
+  <h3>11.2 Maintenance Chores</h3>
+  <table>
+    <thead><tr><th>Chore</th><th>Suggested Frequency</th></tr></thead>
+    <tbody>
+      <tr><td><code>MSG.ExpirySweep</code></td><td>Every 1 minute (or via external trigger for sub-minute)</td></tr>
+      <tr><td><code>MSG.SyncRecipients</code></td><td>Daily (or after user/group changes)</td></tr>
+      <tr><td><code>MSG.ExportHistory</code> + <code>MSG.PurgeOldElements</code></td><td>Monthly (admin-driven)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>11.3 Upgrade &amp; Migration</h3>
+  <ul>
+    <li><code>MSG.Setup</code> must be idempotent — re-running it on an existing installation must not destroy data.</li>
+    <li>New attribute members added to <code>MSG_MessageAttributes</code> or <code>MSG_HistoryAttributes</code> in future versions must default gracefully (empty string / 0) for pre-existing message records.</li>
+  </ul>
+
+  <h3>11.4 Limitations</h3>
+  <ul>
+    <li>TM1 string cells are limited to 255 characters by default in some older versions; verify server version supports extended string lengths for the <code>Body</code> attribute.</li>
+    <li>TM1 does not provide a native push/notification mechanism; the inbox must be polled by the client application (PAX book refresh or REST API).</li>
+    <li>Sub-minute expiry resolution requires an external trigger; pure Chore scheduling cannot guarantee expiry within 30 seconds.</li>
+  </ul>
+
+  
+  <div class="doc-footer">Made with IBM Bob</div>
+</div>
+</body>
+</html>
