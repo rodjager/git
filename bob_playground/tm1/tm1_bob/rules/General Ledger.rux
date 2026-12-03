@@ -1,0 +1,2 @@
+# Sample rule to create variance (%)
+['Variance (%)'] = N: ['Variance'] \ ['Budget'];
