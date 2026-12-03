@@ -1,2 +1,14 @@
+SkipCheck;
+
+# CHANGE LOG
+# No | Date | User | Comments
+# 000 | 20261203 | Rod Jager | Original scripting
+# 001 | 20261203 | Rod Jager | Added feeders, updated rule scope (removed N) and introuced rounding to two places
+
 # Sample rule to create variance (%)
-['Variance (%)'] = N: ['Variance'] \ ['Budget'];
+['Variance (%)'] = RoundP ( ['Variance'] \ ['Budget'], 2 );
+
+
+FEEDERS;
+
+['Budget'] => ['Variance (%)'];
