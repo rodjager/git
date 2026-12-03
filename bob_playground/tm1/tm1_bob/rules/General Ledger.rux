@@ -6,9 +6,9 @@ SkipCheck;
 # 001 | 20261203 | Rod Jager | Added feeders, updated rule scope (removed N) and introuced rounding to two places
 
 # Sample rule to create variance (%)
-['Variance (%)'] = RoundP ( ['Variance'] \ ['Budget'], 2 );
+['Scenario':'Variance (%)'] = RoundP ( ['Scenario':'Variance'] \ ['Scenario':'Budget'], 2 );
 
 
 FEEDERS;
 
-['Budget'] => ['Variance (%)'];
+['Scenario':'Budget'] => ['Scenario':'Variance (%)'];
